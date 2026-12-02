@@ -159,8 +159,8 @@ public class ReporteService {
         String mesStr = hoyStr.substring(0, 7);     // YYYY-MM
 
         try (Connection conn = DatabaseConnection.getConnection()) {
-            // Ventas de hoy
-            String sqlHoy = "SELECT COALESCE(SUM(total), 0) FROM venta WHERE fecha LIKE ?";
+            // Ventas de hoy (excluye anuladas)
+            String sqlHoy = "SELECT COALESCE(SUM(total), 0) FROM venta WHERE fecha LIKE ? AND COALESCE(estado, 'COMPLETADA') != 'ANULADA'";
             try (PreparedStatement ps = conn.prepareStatement(sqlHoy)) {
                 ps.setString(1, hoyStr + "%");
                 try (ResultSet rs = ps.executeQuery()) {
@@ -168,8 +168,8 @@ public class ReporteService {
                 }
             }
 
-            // Ventas del mes
-            String sqlMes = "SELECT COALESCE(SUM(total), 0) FROM venta WHERE fecha LIKE ?";
+            // Ventas del mes (excluye anuladas)
+            String sqlMes = "SELECT COALESCE(SUM(total), 0) FROM venta WHERE fecha LIKE ? AND COALESCE(estado, 'COMPLETADA') != 'ANULADA'";
             try (PreparedStatement ps = conn.prepareStatement(sqlMes)) {
                 ps.setString(1, mesStr + "%");
                 try (ResultSet rs = ps.executeQuery()) {
@@ -177,18 +177,20 @@ public class ReporteService {
                 }
             }
 
-            // Ventas y ganancia agrupadas por los últimos 7 días con movimiento (en orden cronológico)
+            // Ventas y ganancia agrupadas por los últimos 7 días con movimiento (en orden cronológico, excluye anuladas)
             List<VentaDiaDTO> dias = new ArrayList<>();
             String sqlDias = "SELECT sub.dia, sub.diario, COALESCE(g.costo, 0) as costo, sub.ops " +
                     "FROM (" +
                     "    SELECT SUBSTR(fecha, 1, 10) as dia, SUM(total) as diario, COUNT(*) as ops " +
-                    "    FROM venta GROUP BY SUBSTR(fecha, 1, 10) ORDER BY dia DESC LIMIT 7" +
+                    "    FROM venta WHERE COALESCE(estado, 'COMPLETADA') != 'ANULADA' " +
+                    "    GROUP BY SUBSTR(fecha, 1, 10) ORDER BY dia DESC LIMIT 7" +
                     ") sub " +
                     "LEFT JOIN (" +
                     "    SELECT SUBSTR(v.fecha, 1, 10) as dia, SUM(dv.cantidad * p.precio_compra) as costo " +
                     "    FROM venta v " +
                     "    JOIN detalle_venta dv ON dv.id_venta = v.id " +
                     "    JOIN producto p ON dv.id_producto = p.id " +
+                    "    WHERE COALESCE(v.estado, 'COMPLETADA') != 'ANULADA' " +
                     "    GROUP BY SUBSTR(v.fecha, 1, 10)" +
                     ") g ON g.dia = sub.dia " +
                     "ORDER BY sub.dia ASC";
@@ -229,8 +231,8 @@ public class ReporteService {
             dto.setProductosVencidos(totalVencidos);
             dto.setValorInventario(Math.round(valorInventario * 100.0) / 100.0);
 
-            // Ventas realizadas hoy (cantidad)
-            String sqlVentasHoy = "SELECT COUNT(*) FROM venta WHERE fecha LIKE ?";
+            // Ventas realizadas hoy (cantidad, excluye anuladas)
+            String sqlVentasHoy = "SELECT COUNT(*) FROM venta WHERE fecha LIKE ? AND COALESCE(estado, 'COMPLETADA') != 'ANULADA'";
             try (PreparedStatement ps = conn.prepareStatement(sqlVentasHoy)) {
                 ps.setString(1, hoyStr + "%");
                 try (ResultSet rs = ps.executeQuery()) {
@@ -258,18 +260,20 @@ public class ReporteService {
 
         double totalIngresos = 0.0;
         for (Venta v : ventas) {
-            totalIngresos += v.getTotal();
+            if (!v.estaAnulada()) {
+                totalIngresos += v.getTotal();
+            }
         }
         dto.setIngresosTotales(Math.round(totalIngresos * 100.0) / 100.0);
 
-        // Costo estimado de ventas y productos más vendidos en el periodo
+        // Costo estimado de ventas y productos más vendidos en el periodo (solo completadas)
         String sqlTop = "SELECT p.codigo, p.nombre, SUM(dv.cantidad) as total_vendido, " +
                 "SUM(dv.subtotal) as total_recaudado, " +
                 "SUM(dv.cantidad * p.precio_compra) as total_costo " +
                 "FROM detalle_venta dv " +
                 "JOIN venta v ON dv.id_venta = v.id " +
                 "JOIN producto p ON dv.id_producto = p.id " +
-                "WHERE v.fecha >= ? AND v.fecha <= ? " +
+                "WHERE v.fecha >= ? AND v.fecha <= ? AND COALESCE(v.estado, 'COMPLETADA') != 'ANULADA' " +
                 "GROUP BY p.id ORDER BY total_vendido DESC";
 
         List<ProductoRankingDTO> topList = new ArrayList<>();

@@ -70,7 +70,9 @@ CREATE TABLE IF NOT EXISTS venta (
     subtotal REAL NOT NULL,
     descuento REAL NOT NULL DEFAULT 0,
     total REAL NOT NULL,
-    id_usuario INTEGER REFERENCES usuario(id)
+    id_usuario INTEGER REFERENCES usuario(id),
+    estado TEXT NOT NULL DEFAULT 'COMPLETADA',
+    motivo_anulacion TEXT
 );
 
 CREATE TABLE IF NOT EXISTS detalle_venta (

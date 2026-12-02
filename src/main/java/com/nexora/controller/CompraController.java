@@ -7,6 +7,7 @@ import com.nexora.model.Proveedor;
 import com.nexora.service.CompraService;
 import com.nexora.service.ProductoService;
 import com.nexora.service.ProveedorService;
+import com.nexora.util.UiHelper;
 import com.nexora.util.ValidationException;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -15,8 +16,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -48,7 +52,7 @@ public class CompraController implements Initializable {
     @FXML private TableColumn<Compra, String> colHistFecha;
     @FXML private TableColumn<Compra, Number> colHistTotal;
 
-    @FXML private HBox boxLotePerecible;
+    @FXML private VBox boxLotePerecible;
 
     private final ProveedorService proveedorService = new ProveedorService();
     private final ProductoService productoService = new ProductoService();
@@ -63,6 +67,8 @@ public class CompraController implements Initializable {
         cargarProveedores();
         cargarProductos();
         cargarHistorialCompras();
+
+        UiHelper.configurarComboProductoConTipo(cmbProducto);
 
         cmbProducto.setOnAction(e -> {
             Producto p = cmbProducto.getValue();
@@ -79,9 +85,36 @@ public class CompraController implements Initializable {
 
     private void configurarTablas() {
         colItemProducto.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getProducto().getNombre()));
+        colItemProducto.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                DetalleCompra det = getTableRow().getItem();
+                if (det.getProducto() != null && det.getProducto().getTipo() == com.nexora.model.TipoProducto.PERECIBLE) {
+                    Label nom = new Label(item);
+                    Label tag = new Label("PERECIBLE");
+                    tag.getStyleClass().add("badge-perishable");
+                    tag.setMinWidth(Region.USE_PREF_SIZE);
+                    HBox box = new HBox(6.0, nom, tag);
+                    box.setAlignment(Pos.CENTER_LEFT);
+                    setGraphic(box);
+                    setText(null);
+                } else {
+                    setGraphic(null);
+                    setText(item);
+                }
+            }
+        });
         colItemCantidad.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getCantidad()));
         colItemPrecio.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getPrecioUnitario()));
         colItemSubtotal.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getSubtotal()));
+        UiHelper.configurarColumnaMoneda(colItemPrecio);
+        UiHelper.configurarColumnaMoneda(colItemSubtotal);
         tblItemsCompra.setItems(listaItems);
 
         colHistId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getId()));
@@ -89,6 +122,7 @@ public class CompraController implements Initializable {
         colHistComprobante.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getComprobante()));
         colHistFecha.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getFecha().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))));
         colHistTotal.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getTotal()));
+        UiHelper.configurarColumnaMoneda(colHistTotal);
         tblHistorialCompras.setItems(listaHistorial);
     }
 

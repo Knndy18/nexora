@@ -4,20 +4,20 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="16.0" styleClass="view-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.nexora.controller.InventarioController">
 
     <padding>
-        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+        <Insets top="20.0" right="22.0" bottom="20.0" left="22.0"/>
     </padding>
 
-    <HBox alignment="CENTER_LEFT" spacing="12.0">
-        <VBox spacing="2.0">
-            <Label text="Control de Inventario y Movimientos (Kardex)" styleClass="view-title"/>
-            <Label text="Trazabilidad completa de Entradas, Salidas y Ajustes manuales" styleClass="view-subtitle"/>
+    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="view-header">
+        <VBox spacing="3.0">
+            <Label text="Control de Inventario (Kardex)" styleClass="view-title-brand"/>
+            <Label text="Trazabilidad completa de entradas, salidas, anulaciones y ajustes manuales" styleClass="view-subtitle-brand"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarMovimientos"/>
+        <Button text="Actualizar" styleClass="btn-brand-soft" onAction="#cargarMovimientos"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
@@ -27,17 +27,17 @@
         </columnConstraints>
 
         <!-- PANEL IZQUIERDO: Tabla de Movimientos de Stock -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <Label text="Historial de movimientos" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="0">
+            <Label text="Historial de movimientos" styleClass="section-title"/>
 
-            <TableView fx:id="tblMovimientos" VBox.vgrow="ALWAYS">
+            <TableView fx:id="tblMovimientos" styleClass="modern-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colId" text="ID" prefWidth="55.0"/>
-                    <TableColumn fx:id="colFecha" text="Fecha y Hora" prefWidth="125.0"/>
-                    <TableColumn fx:id="colProducto" text="Producto" prefWidth="170.0"/>
-                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="80.0"/>
-                    <TableColumn fx:id="colCantidad" text="Cant" prefWidth="60.0"/>
-                    <TableColumn fx:id="colMotivo" text="Motivo / Operación" prefWidth="210.0"/>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="52.0"/>
+                    <TableColumn fx:id="colFecha" text="Fecha y Hora" prefWidth="130.0"/>
+                    <TableColumn fx:id="colProducto" text="Producto" prefWidth="165.0"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="90.0"/>
+                    <TableColumn fx:id="colCantidad" text="Cant" prefWidth="58.0"/>
+                    <TableColumn fx:id="colMotivo" text="Motivo / Operación" prefWidth="205.0"/>
                 </columns>
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -46,35 +46,35 @@
         </VBox>
 
         <!-- PANEL DERECHO: Ajuste Manual de Inventario -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="1">
-            <Label text="Ajuste manual de existencias" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
-            <Label text="Útil para cuadres de caja, conteo físico, mermas o productos dañados." wrapText="true" style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="1">
+            <Label text="Ajuste manual de existencias" styleClass="section-title"/>
+            <Label text="Útil para cuadres de caja, conteo físico, mermas o productos dañados." wrapText="true" styleClass="section-subtitle"/>
             <Separator/>
 
             <VBox spacing="4.0">
-                <Label text="Producto:*"/>
+                <Label text="Producto:*" styleClass="field-label"/>
                 <ComboBox fx:id="cmbProductoAjuste" maxWidth="Infinity" promptText="Seleccionar producto..."/>
             </VBox>
 
-            <VBox spacing="4.0">
-                <Label text="Stock Actual Registrado:"/>
-                <Label fx:id="lblStockActual" text="-" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #3b82f6;"/>
+            <VBox spacing="4.0" styleClass="summary-panel">
+                <Label text="Stock actual registrado" styleClass="metric-chip-label"/>
+                <Label fx:id="lblStockActual" text="-" style="-fx-font-weight: 700; -fx-font-size: 16px; -fx-text-fill: #0052D4;"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Nuevo Stock Real:*"/>
+                <Label text="Nuevo stock real:*" styleClass="field-label"/>
                 <TextField fx:id="txtNuevoStock" promptText="Ej: 25"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Motivo del Ajuste:*"/>
+                <Label text="Motivo del ajuste:*" styleClass="field-label"/>
                 <TextArea fx:id="txtMotivoAjuste" promptText="Ej: Cuadre mensual de almacén / Producto roto en traslado" prefRowCount="3"/>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button text="Aplicar ajuste" maxWidth="Infinity" prefHeight="38.0"
-                    styleClass="btn-primary" onAction="#aplicarAjuste"/>
+            <Button text="Aplicar ajuste" maxWidth="Infinity" prefHeight="40.0"
+                    styleClass="btn-brand" onAction="#aplicarAjuste"/>
         </VBox>
     </GridPane>
 </VBox>

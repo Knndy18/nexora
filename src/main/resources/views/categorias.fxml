@@ -4,20 +4,20 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="16.0" styleClass="view-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.nexora.controller.CategoriaController">
 
     <padding>
-        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+        <Insets top="20.0" right="22.0" bottom="20.0" left="22.0"/>
     </padding>
 
-    <HBox alignment="CENTER_LEFT" spacing="12.0">
-        <VBox spacing="2.0">
-            <Label text="Gestión de Categorías" styleClass="view-title"/>
-            <Label text="Organización del catálogo" styleClass="view-subtitle"/>
+    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="view-header">
+        <VBox spacing="3.0">
+            <Label text="Gestión de Categorías" styleClass="view-title-brand"/>
+            <Label text="Organización del catálogo comercial" styleClass="view-subtitle-brand"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Nueva categoría" styleClass="btn-primary" onAction="#limpiarFormulario"/>
+        <Button text="Nueva categoría" styleClass="btn-brand" onAction="#limpiarFormulario"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
@@ -27,8 +27,8 @@
         </columnConstraints>
 
         <!-- Tabla -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <TableView fx:id="tblCategorias" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarCategoria">
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="0">
+            <TableView fx:id="tblCategorias" styleClass="modern-table" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarCategoria">
                 <columns>
                     <TableColumn fx:id="colId" text="ID" prefWidth="60.0"/>
                     <TableColumn fx:id="colNombre" text="Nombre" prefWidth="180.0"/>
@@ -41,17 +41,17 @@
         </VBox>
 
         <!-- Formulario -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="1">
-            <Label fx:id="lblFormTitulo" text="Detalles de Categoría" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="1">
+            <Label fx:id="lblFormTitulo" text="Detalles de Categoría" styleClass="section-title"/>
             <Separator/>
 
             <VBox spacing="4.0">
-                <Label text="Nombre de la Categoría:*"/>
+                <Label text="Nombre de la Categoría:*" styleClass="field-label"/>
                 <TextField fx:id="txtNombre" promptText="Ej: Bebidas y Refrescos"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Descripción:"/>
+                <Label text="Descripción:" styleClass="field-label"/>
                 <TextArea fx:id="txtDescripcion" promptText="Descripción general de los productos contenidos..." prefRowCount="4"/>
             </VBox>
 

@@ -135,6 +135,8 @@ public class DatabaseInitializer {
 
     private static void migrarTablasOperativas(Connection conn) throws SQLException {
         agregarColumnaSiNoExiste(conn, "venta", "id_usuario", "INTEGER REFERENCES usuario(id)");
+        agregarColumnaSiNoExiste(conn, "venta", "estado", "TEXT NOT NULL DEFAULT 'COMPLETADA'");
+        agregarColumnaSiNoExiste(conn, "venta", "motivo_anulacion", "TEXT");
         agregarColumnaSiNoExiste(conn, "compra", "id_usuario", "INTEGER REFERENCES usuario(id)");
         agregarColumnaSiNoExiste(conn, "movimiento_stock", "id_usuario", "INTEGER REFERENCES usuario(id)");
         agregarColumnaSiNoExiste(conn, "detalle_venta", "id_lote", "INTEGER REFERENCES lote_producto(id)");

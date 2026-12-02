@@ -4,6 +4,7 @@ import com.nexora.model.MovimientoStock;
 import com.nexora.model.Producto;
 import com.nexora.service.InventarioService;
 import com.nexora.service.ProductoService;
+import com.nexora.util.UiHelper;
 import com.nexora.util.ValidationException;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -11,6 +12,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 
 import java.net.URL;
@@ -40,6 +42,7 @@ public class InventarioController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         configurarTabla();
+        UiHelper.configurarComboProductoConTipo(cmbProductoAjuste);
         cargarProductosAjuste();
         cargarMovimientos();
 
@@ -58,6 +61,27 @@ public class InventarioController implements Initializable {
         colFecha.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getFecha().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))));
         colProducto.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getProducto() != null ? d.getValue().getProducto().getNombre() : "ID #" + d.getValue().getId()));
         colTipo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTipo().name()));
+        colTipo.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                Label badge = new Label(item);
+                String cls = switch (item) {
+                    case "ENTRADA" -> "badge-success";
+                    case "SALIDA" -> "badge-brand";
+                    default -> "badge-warning";
+                };
+                badge.getStyleClass().add(cls);
+                setGraphic(badge);
+                setText(null);
+                setAlignment(Pos.CENTER);
+            }
+        });
         colCantidad.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getCantidad()));
         colMotivo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMotivo()));
 

@@ -5,6 +5,7 @@ import com.nexora.model.AlertaVencimiento;
 import com.nexora.model.EstadoVencimiento;
 import com.nexora.service.AlertaVencimientoService;
 import com.nexora.service.MermaService;
+import com.nexora.util.UiHelper;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleLongProperty;
@@ -13,6 +14,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
@@ -59,9 +61,32 @@ public class AlertaVencimientoController implements Initializable {
         colVencimiento.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getFechaVencimiento().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
         colDias.setCellValueFactory(d -> new SimpleLongProperty(d.getValue().getDiasRestantes()));
         colEstado.setCellValueFactory(d -> new SimpleStringProperty(nombreEstado(d.getValue().getEstado())));
+        colEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                Label badge = new Label(item);
+                String cls = switch (item) {
+                    case "Vencido" -> "badge-danger";
+                    case "Vence hoy", "Próximo a vencer" -> "badge-warning";
+                    default -> "badge-success";
+                };
+                badge.getStyleClass().add(cls);
+                setGraphic(badge);
+                setText(null);
+                setAlignment(Pos.CENTER);
+            }
+        });
         colDescuento.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getPorcentajeDescuento()));
         colOriginal.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getPrecioOriginal()));
         colPromocional.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getPrecioPromocional()));
+        UiHelper.configurarColumnaMoneda(colOriginal);
+        UiHelper.configurarColumnaMoneda(colPromocional);
         tblAlertas.setItems(datos);
     }
 

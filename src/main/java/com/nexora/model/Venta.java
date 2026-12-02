@@ -11,6 +11,8 @@ public class Venta {
     private double descuento;
     private double total;
     private Integer idUsuario;
+    private String estado = "COMPLETADA";
+    private String motivoAnulacion;
     private final List<DetalleVenta> detalles = new ArrayList<>();
 
     public Venta() {
@@ -61,6 +63,14 @@ public class Venta {
 
     public Integer getIdUsuario() { return idUsuario; }
     public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
+
+    public String getEstado() { return estado != null ? estado : "COMPLETADA"; }
+    public void setEstado(String estado) { this.estado = estado; }
+
+    public String getMotivoAnulacion() { return motivoAnulacion; }
+    public void setMotivoAnulacion(String motivoAnulacion) { this.motivoAnulacion = motivoAnulacion; }
+
+    public boolean estaAnulada() { return "ANULADA".equalsIgnoreCase(getEstado()); }
 
     public List<DetalleVenta> getDetalles() { return detalles; }
 }

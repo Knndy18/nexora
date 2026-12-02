@@ -4,114 +4,123 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="16.0" styleClass="view-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.nexora.controller.ProductoController">
 
     <padding>
-        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+        <Insets top="20.0" right="22.0" bottom="20.0" left="22.0"/>
     </padding>
 
     <!-- Encabezado -->
-    <HBox alignment="CENTER_LEFT" spacing="12.0">
-        <VBox spacing="2.0">
-            <Label text="Productos" styleClass="view-title"/>
-            <Label text="Mantenimiento integral (CRUD) de productos unitarios y perecibles" styleClass="view-subtitle"/>
+    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="view-header">
+        <VBox spacing="3.0">
+            <Label text="Productos" styleClass="view-title-brand"/>
+            <Label text="Catálogo integral con identificación visual de productos perecibles y unitarios" styleClass="view-subtitle-brand"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Nuevo producto" styleClass="btn-primary" onAction="#limpiarFormulario"/>
+        <HBox spacing="8.0" alignment="CENTER_RIGHT">
+            <Label text="● PERECIBLE" styleClass="badge-perishable"/>
+            <Label text="UNITARIO" styleClass="badge-unit"/>
+            <Button text="Nuevo producto" styleClass="btn-brand" onAction="#limpiarFormulario"/>
+        </HBox>
     </HBox>
 
-    <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
+    <GridPane hgap="14.0" VBox.vgrow="ALWAYS">
         <columnConstraints>
-            <ColumnConstraints percentWidth="66.0"/>
-            <ColumnConstraints percentWidth="34.0"/>
+            <ColumnConstraints percentWidth="70.0"/>
+            <ColumnConstraints percentWidth="30.0"/>
         </columnConstraints>
 
         <!-- PANEL IZQUIERDO: Tabla de Productos y Filtros -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="0">
+            <HBox spacing="8.0" alignment="CENTER_LEFT">
                 <TextField fx:id="txtBuscar" promptText="Buscar por nombre o código" HBox.hgrow="ALWAYS" onKeyReleased="#filtrar"/>
-                <ComboBox fx:id="cmbFiltroCat" promptText="Todas las categorías" prefWidth="180.0" onAction="#filtrar"/>
-                <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarProductos"/>
+                <ComboBox fx:id="cmbFiltroCat" promptText="Categoría" prefWidth="140.0" onAction="#filtrar"/>
+                <ComboBox fx:id="cmbFiltroTipo" promptText="Tipo" prefWidth="125.0" onAction="#filtrar"/>
+                <Button text="Actualizar" minWidth="-Infinity" styleClass="btn-secondary" onAction="#cargarProductos"/>
             </HBox>
 
-            <TableView fx:id="tblProductos" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarProductoTabla">
+            <TableView fx:id="tblProductos" styleClass="modern-table" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarProductoTabla">
                 <columns>
-                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="75.0"/>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="72.0"/>
                     <TableColumn fx:id="colNombre" text="Nombre" prefWidth="150.0"/>
-                    <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="100.0"/>
-                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="85.0"/>
-                    <TableColumn fx:id="colStock" text="Stock" prefWidth="55.0"/>
-                    <TableColumn fx:id="colStockMin" text="Mínimo" prefWidth="55.0"/>
-                    <TableColumn fx:id="colPCompra" text="P. Compra" prefWidth="70.0"/>
-                    <TableColumn fx:id="colPVenta" text="P. Venta" prefWidth="70.0"/>
-                    <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="85.0"/>
-                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="65.0"/>
+                    <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="90.0"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="94.0"/>
+                    <TableColumn fx:id="colStock" text="Stock" prefWidth="52.0"/>
+                    <TableColumn fx:id="colStockMin" text="Mín." prefWidth="48.0"/>
+                    <TableColumn fx:id="colPCompra" text="Compra" prefWidth="72.0"/>
+                    <TableColumn fx:id="colPVenta" text="Venta" prefWidth="72.0"/>
+                    <TableColumn fx:id="colVencimiento" text="Vence" prefWidth="94.0"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="68.0"/>
                 </columns>
                 <columnResizePolicy>
-                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
             </TableView>
 
             <HBox alignment="CENTER_LEFT" spacing="8.0">
-                <Label text="Los productos con stock igual o inferior al mínimo aparecen como críticos."
-                       style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                <Label text="Los productos perecibles se destacan en ámbar y los de stock crítico muestran alerta automática."
+                       styleClass="section-subtitle"/>
             </HBox>
         </VBox>
 
         <!-- PANEL DERECHO: Formulario de Creación / Edición -->
-        <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="1">
-            <Label fx:id="lblFormularioTitulo" text="Detalles del Producto" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+        <VBox spacing="10.0" styleClass="section-card" GridPane.columnIndex="1">
+            <Label fx:id="lblFormularioTitulo" text="Detalles del Producto" styleClass="section-title"/>
             <Separator/>
 
             <VBox spacing="4.0">
-                <Label text="Código:*"/>
+                <Label text="Código:*" styleClass="field-label"/>
                 <TextField fx:id="txtCodigo" promptText="Ej: BEB-004"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Nombre del Producto:*"/>
+                <Label text="Nombre del Producto:*" styleClass="field-label"/>
                 <TextField fx:id="txtNombre" promptText="Ej: Agua Mineral San Mateo 600ml"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Categoría:*"/>
+                <Label text="Categoría:*" styleClass="field-label"/>
                 <ComboBox fx:id="cmbCategoriaForm" maxWidth="Infinity"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Tipo de producto:*"/>
+                <Label text="Tipo de producto:*" styleClass="field-label"/>
                 <ComboBox fx:id="cmbTipoForm" maxWidth="Infinity" onAction="#cambiarTipoProductoForm"/>
             </VBox>
 
-            <VBox fx:id="vboxFechaVencimiento" spacing="4.0">
-                <Label text="Fecha de Vencimiento (Solo Perecibles):"/>
+            <VBox fx:id="vboxFechaVencimiento" spacing="6.0" styleClass="perishable-panel">
+                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                    <Label text="● Producto Perecible" styleClass="badge-perishable"/>
+                    <Label text="Controla lote y fecha límite" style="-fx-font-size: 11px; -fx-text-fill: #92400E;"/>
+                </HBox>
+                <Label text="Fecha de Vencimiento:" styleClass="field-label"/>
                 <DatePicker fx:id="dpFechaVencimiento" maxWidth="Infinity"/>
             </VBox>
 
             <HBox spacing="10.0">
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Precio Compra (S/.):*"/>
+                    <Label text="P. Compra (S/.):*" styleClass="field-label"/>
                     <TextField fx:id="txtPrecioCompra" promptText="0.00"/>
                 </VBox>
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Precio Venta (S/.):*"/>
+                    <Label text="P. Venta (S/.):*" styleClass="field-label"/>
                     <TextField fx:id="txtPrecioVenta" promptText="0.00"/>
                 </VBox>
             </HBox>
 
             <HBox spacing="10.0">
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Stock:*"/>
+                    <Label text="Stock:*" styleClass="field-label"/>
                     <TextField fx:id="txtStock" promptText="0"/>
                 </VBox>
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Stock Mínimo:*"/>
+                    <Label text="Stock Mínimo:*" styleClass="field-label"/>
                     <TextField fx:id="txtStockMinimo" promptText="5"/>
                 </VBox>
             </HBox>
 
-            <CheckBox fx:id="chkActivo" text="Producto Activo (Visible en POS)" selected="true"/>
+            <CheckBox fx:id="chkActivo" text="Producto activo (en POS)" selected="true"/>
 
             <Region VBox.vgrow="ALWAYS"/>
 

@@ -31,7 +31,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
      * Guarda la venta y sus líneas de detalle utilizando la conexión de la transacción activa.
      */
     public Venta guardarVentaConDetalles(Venta venta, Connection conn) throws SQLException {
-        String sqlVenta = "INSERT INTO venta (fecha, subtotal, descuento, total, id_usuario) VALUES (?, ?, ?, ?, ?)";
+        String sqlVenta = "INSERT INTO venta (fecha, subtotal, descuento, total, id_usuario, estado) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS)) {
             String fechaStr = venta.getFecha() != null ? venta.getFecha().format(FORMATTER) : LocalDateTime.now().format(FORMATTER);
             ps.setString(1, fechaStr);
@@ -39,6 +39,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
             ps.setDouble(3, venta.getDescuento());
             ps.setDouble(4, venta.getTotal());
             if (venta.getIdUsuario() != null) ps.setInt(5, venta.getIdUsuario()); else ps.setNull(5, java.sql.Types.INTEGER);
+            ps.setString(6, venta.getEstado());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -73,7 +74,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
 
     @Override
     public Optional<Venta> buscarPorId(Integer id) {
-        String sql = "SELECT id, fecha, subtotal, descuento, total FROM venta WHERE id = ?";
+        String sql = "SELECT id, fecha, subtotal, descuento, total, id_usuario, COALESCE(estado, 'COMPLETADA') AS estado, motivo_anulacion FROM venta WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -93,7 +94,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
     @Override
     public List<Venta> listarTodos() {
         List<Venta> lista = new ArrayList<>();
-        String sql = "SELECT id, fecha, subtotal, descuento, total FROM venta ORDER BY id DESC";
+        String sql = "SELECT id, fecha, subtotal, descuento, total, id_usuario, COALESCE(estado, 'COMPLETADA') AS estado, motivo_anulacion FROM venta ORDER BY id DESC";
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -106,9 +107,30 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
         return lista;
     }
 
+    public List<Venta> listarRecientesConDetalles(int limite) {
+        List<Venta> lista = new ArrayList<>();
+        String sql = "SELECT id, fecha, subtotal, descuento, total, id_usuario, COALESCE(estado, 'COMPLETADA') AS estado, motivo_anulacion " +
+                "FROM venta ORDER BY id DESC LIMIT ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limite);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Venta v = mapVenta(rs);
+                    cargarDetalles(v, conn);
+                    lista.add(v);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al listar ventas recientes: " + e.getMessage(), e);
+        }
+        return lista;
+    }
+
     public List<Venta> listarPorRangoFechas(String fechaInicio, String fechaFin) {
         List<Venta> lista = new ArrayList<>();
-        String sql = "SELECT id, fecha, subtotal, descuento, total FROM venta WHERE fecha >= ? AND fecha <= ? ORDER BY fecha DESC";
+        String sql = "SELECT id, fecha, subtotal, descuento, total, id_usuario, COALESCE(estado, 'COMPLETADA') AS estado, motivo_anulacion " +
+                "FROM venta WHERE fecha >= ? AND fecha <= ? ORDER BY fecha DESC";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, fechaInicio);
@@ -142,9 +164,19 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
                             rs.getDouble("subtotal"),
                             rs.getObject("id_lote") != null ? rs.getInt("id_lote") : null
                     );
+                    cargarAsignacionesLote(det, conn);
                     venta.agregarDetalle(det);
                 }
             }
+        }
+    }
+
+    public void marcarAnulada(int idVenta, String motivo, Connection conn) throws SQLException {
+        String sql = "UPDATE venta SET estado = 'ANULADA', motivo_anulacion = ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, motivo);
+            ps.setInt(2, idVenta);
+            ps.executeUpdate();
         }
     }
 
@@ -172,7 +204,34 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
         double subtotal = rs.getDouble("subtotal");
         double descuento = rs.getDouble("descuento");
         double total = rs.getDouble("total");
-        return new Venta(id, fecha, subtotal, descuento, total);
+        Venta venta = new Venta(id, fecha, subtotal, descuento, total);
+        Object idUsr = rs.getObject("id_usuario");
+        if (idUsr != null) venta.setIdUsuario(rs.getInt("id_usuario"));
+        venta.setEstado(rs.getString("estado"));
+        venta.setMotivoAnulacion(rs.getString("motivo_anulacion"));
+        return venta;
+    }
+
+    private void cargarAsignacionesLote(DetalleVenta detalle, Connection conn) throws SQLException {
+        String sql = "SELECT id_lote, cantidad, precio_unitario, porcentaje_descuento, subtotal " +
+                "FROM detalle_venta_lote WHERE id_detalle_venta = ?";
+        List<LoteAsignadoVenta> asignaciones = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, detalle.getId());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    asignaciones.add(new LoteAsignadoVenta(
+                            rs.getInt("id_lote"),
+                            "",
+                            rs.getInt("cantidad"),
+                            rs.getDouble("precio_unitario"),
+                            rs.getDouble("porcentaje_descuento"),
+                            rs.getDouble("subtotal")
+                    ));
+                }
+            }
+        }
+        detalle.setLotesAsignados(asignaciones);
     }
 
     private void guardarAsignacionesLote(DetalleVenta detalle, Connection conn) throws SQLException {

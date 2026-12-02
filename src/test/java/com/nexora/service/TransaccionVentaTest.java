@@ -2,15 +2,19 @@ package com.nexora.service;
 
 import com.nexora.auth.SesionActual;
 import com.nexora.model.*;
+import com.nexora.repository.LoteProductoRepository;
 import com.nexora.repository.ProductoRepository;
 import com.nexora.util.DatabaseConnection;
 import com.nexora.util.DatabaseInitializer;
 import com.nexora.util.StockInsuficienteException;
+import com.nexora.util.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.sql.Connection;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,5 +82,47 @@ public class TransaccionVentaTest {
 
         assertEquals(stockP1Inicial, p1TrasFallo.getStock(), "Rollback: El producto 1 no debe haber sufrido descuento de stock");
         assertEquals(stockP3Inicial, p3TrasFallo.getStock(), "Rollback: El producto 3 debe permanecer intacto");
+    }
+
+    @Test
+    @DisplayName("Anulación de Venta: Restaura stock y lotes FEFO, excluye de ingresos y evita doble anulación")
+    void testAnularVentaRestauraStockYLotes() throws Exception {
+        Producto p1 = productoRepository.buscarPorId(1).orElseThrow();
+        int stockP1Inicial = p1.getStock();
+
+        // Crear producto perecible con lote para probar restauración FEFO
+        ProductoPerecible perecible = new ProductoPerecible(
+                null, "PER-TEST-1", "Yogurt Test", 1, 2.0, 4.0, 10, 2,
+                LocalDate.now().plusDays(20), true);
+        productoRepository.guardar(perecible);
+
+        LoteProductoRepository loteRepo = new LoteProductoRepository();
+        LoteProducto lote = new LoteProducto(null, perecible.getId(), "LOTE-TST-1",
+                LocalDate.now(), LocalDate.now().plusDays(20), 10, 10, 2.0, "VIGENTE");
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            loteRepo.guardar(lote, conn);
+        }
+
+        Venta venta = new Venta();
+        venta.agregarDetalle(new DetalleVenta(p1, 3));
+        venta.agregarDetalle(new DetalleVenta(perecible, 4));
+        Venta confirmada = ventaService.procesarVenta(venta);
+
+        assertEquals(stockP1Inicial - 3, productoRepository.buscarPorId(1).orElseThrow().getStock());
+        assertEquals(6, productoRepository.buscarPorId(perecible.getId()).orElseThrow().getStock());
+        assertEquals(6, loteRepo.listarPorId(lote.getId()).getCantidadDisponible());
+
+        Venta anulada = ventaService.anularVenta(confirmada.getId(), "Error en cantidad");
+        assertTrue(anulada.estaAnulada());
+        assertEquals(stockP1Inicial, productoRepository.buscarPorId(1).orElseThrow().getStock());
+        assertEquals(10, productoRepository.buscarPorId(perecible.getId()).orElseThrow().getStock());
+        assertEquals(10, loteRepo.listarPorId(lote.getId()).getCantidadDisponible());
+
+        ReporteService.DashboardResumenDTO resumen = new ReporteService().obtenerResumenDashboard();
+        assertEquals(0.0, resumen.getTotalVentasHoy(), 0.001, "Las ventas anuladas no deben sumar en el dashboard");
+        assertEquals(0, resumen.getVentasHoyCantidad());
+
+        assertThrows(ValidationException.class, () ->
+                ventaService.anularVenta(confirmada.getId(), "Segundo intento"));
     }
 }

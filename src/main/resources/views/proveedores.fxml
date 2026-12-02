@@ -4,20 +4,20 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="16.0" styleClass="view-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.nexora.controller.ProveedorController">
 
     <padding>
-        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+        <Insets top="20.0" right="22.0" bottom="20.0" left="22.0"/>
     </padding>
 
-    <HBox alignment="CENTER_LEFT" spacing="12.0">
-        <VBox spacing="2.0">
-            <Label text="Directorio de Proveedores" styleClass="view-title"/>
-            <Label text="Gestión de empresas proveedoras y datos de contacto comercial" styleClass="view-subtitle"/>
+    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="view-header">
+        <VBox spacing="3.0">
+            <Label text="Directorio de Proveedores" styleClass="view-title-brand"/>
+            <Label text="Gestión de empresas proveedoras y datos de contacto comercial" styleClass="view-subtitle-brand"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Nuevo proveedor" styleClass="btn-primary" onAction="#limpiarFormulario"/>
+        <Button text="Nuevo proveedor" styleClass="btn-brand" onAction="#limpiarFormulario"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
@@ -27,8 +27,8 @@
         </columnConstraints>
 
         <!-- Tabla -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <TableView fx:id="tblProveedores" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarProveedor">
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="0">
+            <TableView fx:id="tblProveedores" styleClass="modern-table" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarProveedor">
                 <columns>
                     <TableColumn fx:id="colRuc" text="RUC" prefWidth="95.0"/>
                     <TableColumn fx:id="colNombre" text="Razón Social" prefWidth="180.0"/>
@@ -43,32 +43,32 @@
         </VBox>
 
         <!-- Formulario -->
-        <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="1">
-            <Label fx:id="lblFormTitulo" text="Detalles del Proveedor" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+        <VBox spacing="10.0" styleClass="section-card" GridPane.columnIndex="1">
+            <Label fx:id="lblFormTitulo" text="Detalles del Proveedor" styleClass="section-title"/>
             <Separator/>
 
             <VBox spacing="4.0">
-                <Label text="RUC:*"/>
+                <Label text="RUC:*" styleClass="field-label"/>
                 <TextField fx:id="txtRuc" promptText="Ej: 20548963211"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Razón Social / Nombre:*"/>
+                <Label text="Razón Social / Nombre:*" styleClass="field-label"/>
                 <TextField fx:id="txtNombre" promptText="Ej: Distribuidora San José S.A.C."/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Teléfono:"/>
+                <Label text="Teléfono:" styleClass="field-label"/>
                 <TextField fx:id="txtTelefono" promptText="Ej: 954123890"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Correo Electrónico:"/>
+                <Label text="Correo Electrónico:" styleClass="field-label"/>
                 <TextField fx:id="txtEmail" promptText="Ej: ventas@proveedor.pe"/>
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Dirección:"/>
+                <Label text="Dirección:" styleClass="field-label"/>
                 <TextField fx:id="txtDireccion" promptText="Ej: Av. Parra 124, Arequipa"/>
             </VBox>
 

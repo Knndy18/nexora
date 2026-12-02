@@ -213,10 +213,126 @@ public class VentaService {
             if (conn != null) {
                 try {
                     conn.setAutoCommit(true);
+                    conn.close();
                 } catch (SQLException e) {
-                    System.err.println("Error al restaurar autocommit: " + e.getMessage());
+                    System.err.println("Error al cerrar conexión: " + e.getMessage());
                 }
             }
         }
+    }
+
+    public java.util.List<Venta> listarVentasRecientes(int limite) {
+        return ventaRepository.listarRecientesConDetalles(limite);
+    }
+
+    public java.util.Optional<Venta> buscarVentaConDetalles(int idVenta) {
+        return ventaRepository.buscarPorId(idVenta);
+    }
+
+    /**
+     * Anula una venta confirmada de forma atómica (ACID):
+     * marca la venta como ANULADA, restaura el stock de productos y lotes FEFO,
+     * registra movimientos de entrada en el Kardex y audita la operación.
+     */
+    public Venta anularVenta(int idVenta, String motivo) {
+        if (!com.nexora.auth.SesionActual.estaAutenticado()) {
+            throw new SecurityException("Debe iniciar sesión para anular o corregir ventas.");
+        }
+
+        Venta venta = ventaRepository.buscarPorId(idVenta)
+                .orElseThrow(() -> new ValidationException("No se encontró la venta #" + idVenta + "."));
+
+        if (venta.estaAnulada()) {
+            throw new ValidationException("La venta #" + idVenta + " ya fue anulada previamente.");
+        }
+
+        String motivoLimpio = (motivo != null && !motivo.trim().isEmpty())
+                ? motivo.trim()
+                : "Corrección / devolución de venta";
+
+        // Precargar productos antes de abrir la transacción de escritura
+        java.util.Map<Integer, Producto> productosPorId = new java.util.HashMap<>();
+        for (DetalleVenta det : venta.getDetalles()) {
+            if (det.getProducto() != null && det.getProducto().getId() != null) {
+                productoRepository.buscarPorId(det.getProducto().getId())
+                        .ifPresent(p -> productosPorId.put(p.getId(), p));
+            }
+        }
+
+        Connection conn = null;
+        try {
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            ventaRepository.marcarAnulada(idVenta, motivoLimpio, conn);
+
+            String sqlRestaurarLote = "UPDATE lote_producto SET cantidad_disponible = cantidad_disponible + ? WHERE id = ?";
+            for (DetalleVenta det : venta.getDetalles()) {
+                if (det.getProducto() == null || det.getProducto().getId() == null) continue;
+                Producto prod = productosPorId.get(det.getProducto().getId());
+                if (prod == null) continue;
+
+                prod.agregarStock(det.getCantidad());
+                productoRepository.actualizarStock(prod.getId(), prod.getStock(), conn);
+
+                if (prod instanceof ProductoPerecible) {
+                    if (det.getLotesAsignados() != null && !det.getLotesAsignados().isEmpty()) {
+                        try (java.sql.PreparedStatement psLote = conn.prepareStatement(sqlRestaurarLote)) {
+                            for (LoteAsignadoVenta asig : det.getLotesAsignados()) {
+                                psLote.setInt(1, asig.cantidad());
+                                psLote.setInt(2, asig.idLote());
+                                psLote.addBatch();
+                            }
+                            psLote.executeBatch();
+                        }
+                    } else if (det.getIdLote() != null) {
+                        try (java.sql.PreparedStatement psLote = conn.prepareStatement(sqlRestaurarLote)) {
+                            psLote.setInt(1, det.getCantidad());
+                            psLote.setInt(2, det.getIdLote());
+                            psLote.executeUpdate();
+                        }
+                    }
+                }
+
+                MovimientoStock mov = new MovimientoStock(
+                        prod,
+                        TipoMovimiento.ENTRADA,
+                        det.getCantidad(),
+                        "Anulación Venta #" + idVenta + " (" + motivoLimpio + ")"
+                );
+                mov.setFecha(LocalDateTime.now());
+                mov.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
+                movimientoRepository.guardarMovimiento(mov, conn);
+            }
+
+            conn.commit();
+            venta.setEstado("ANULADA");
+            venta.setMotivoAnulacion(motivoLimpio);
+        } catch (Exception e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    System.err.println("Error en rollback de anulación: " + ex.getMessage());
+                }
+            }
+            if (e instanceof RuntimeException) {
+                throw (RuntimeException) e;
+            }
+            throw new RuntimeException("Error al anular la venta: " + e.getMessage(), e);
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                    System.err.println("Error al cerrar conexión: " + e.getMessage());
+                }
+            }
+        }
+
+        new AuditoriaService().registrar("ANULAR_VENTA", "VENTA", idVenta,
+                "Venta #" + idVenta + " anulada. Motivo: " + motivoLimpio);
+        return venta;
     }
 }

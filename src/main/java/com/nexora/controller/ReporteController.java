@@ -2,6 +2,8 @@ package com.nexora.controller;
 
 import com.nexora.model.Venta;
 import com.nexora.service.ReporteService;
+import com.nexora.service.VentaService;
+import com.nexora.util.UiHelper;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -10,6 +12,7 @@ import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 
 import java.net.URL;
@@ -50,8 +53,10 @@ public class ReporteController implements Initializable {
     @FXML private TableColumn<Venta, Number> colVentaSubtotal;
     @FXML private TableColumn<Venta, Number> colVentaDescuento;
     @FXML private TableColumn<Venta, Number> colVentaTotal;
+    @FXML private TableColumn<Venta, String> colVentaEstado;
 
     private final ReporteService reporteService = new ReporteService();
+    private final VentaService ventaService = new VentaService();
     private final ExecutorService executorService = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ReporteThread");
         t.setDaemon(true);
@@ -75,12 +80,61 @@ public class ReporteController implements Initializable {
         colTopNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNombre()));
         colTopCantidad.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getCantidadVendida()));
         colTopTotal.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getTotalRecaudado()));
+        UiHelper.configurarColumnaMoneda(colTopTotal);
 
         colVentaId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getId()));
         colVentaFecha.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getFecha().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))));
         colVentaSubtotal.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getSubtotal()));
         colVentaDescuento.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getDescuento()));
         colVentaTotal.setCellValueFactory(d -> new SimpleDoubleProperty(d.getValue().getTotal()));
+        UiHelper.configurarColumnaMoneda(colVentaSubtotal);
+        UiHelper.configurarColumnaMoneda(colVentaDescuento);
+        UiHelper.configurarColumnaMoneda(colVentaTotal);
+
+        colVentaEstado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEstado()));
+        colVentaEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                Label badge = new Label(item);
+                badge.getStyleClass().add("ANULADA".equalsIgnoreCase(item) ? "badge-danger" : "badge-success");
+                setGraphic(badge);
+                setText(null);
+                setAlignment(Pos.CENTER);
+            }
+        });
+    }
+
+    @FXML
+    public void anularVentaSeleccionada() {
+        Venta sel = tblVentasPeriodo.getSelectionModel().getSelectedItem();
+        if (sel == null) {
+            new Alert(Alert.AlertType.WARNING, "Seleccione una venta de la tabla.", ButtonType.OK).showAndWait();
+            return;
+        }
+        if (sel.estaAnulada()) {
+            new Alert(Alert.AlertType.INFORMATION, "La venta #" + sel.getId() + " ya se encuentra anulada.", ButtonType.OK).showAndWait();
+            return;
+        }
+        TextInputDialog motivoDialog = new TextInputDialog("Error en venta registrada");
+        motivoDialog.setTitle("Anular Venta #" + sel.getId());
+        motivoDialog.setHeaderText("Se devolverá el stock y lotes al inventario.");
+        motivoDialog.setContentText("Motivo de anulación:");
+        motivoDialog.showAndWait().ifPresent(motivo -> {
+            try {
+                ventaService.anularVenta(sel.getId(), motivo);
+                generarReporteAsincrono();
+                new Alert(Alert.AlertType.INFORMATION,
+                        "Venta #" + sel.getId() + " anulada e inventario restaurado.", ButtonType.OK).showAndWait();
+            } catch (Exception ex) {
+                new Alert(Alert.AlertType.ERROR, "No se pudo anular: " + ex.getMessage(), ButtonType.OK).showAndWait();
+            }
+        });
     }
 
     @FXML

@@ -4,17 +4,17 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="16.0" styleClass="view-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.nexora.controller.CompraController">
 
     <padding>
-        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+        <Insets top="20.0" right="22.0" bottom="20.0" left="22.0"/>
     </padding>
 
-    <HBox alignment="CENTER_LEFT" spacing="12.0">
-        <VBox spacing="2.0">
-            <Label text="Compras y Reabastecimiento a Proveedores" styleClass="view-title"/>
-            <Label text="Ingreso de mercadería, incremento atómico de stock y trazabilidad de costos" styleClass="view-subtitle"/>
+    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="view-header">
+        <VBox spacing="3.0">
+            <Label text="Compras y Reabastecimiento" styleClass="view-title-brand"/>
+            <Label text="Ingreso de mercadería, incremento atómico de stock y registro de lotes perecibles" styleClass="view-subtitle-brand"/>
         </VBox>
     </HBox>
 
@@ -25,16 +25,16 @@
         </columnConstraints>
 
         <!-- PANEL IZQUIERDO: Formulario de Nueva Compra -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <Label text="Registrar compra" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="0">
+            <Label text="Registrar compra" styleClass="section-title"/>
 
             <HBox spacing="10.0">
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Proveedor:*"/>
-                    <ComboBox fx:id="cmbProveedor" maxWidth="Infinity" promptText="Seleccione Proveedor..."/>
+                    <Label text="Proveedor:*" styleClass="field-label"/>
+                    <ComboBox fx:id="cmbProveedor" maxWidth="Infinity" promptText="Seleccione proveedor..."/>
                 </VBox>
                 <VBox spacing="4.0" prefWidth="180.0">
-                    <Label text="N° Comprobante/Factura:"/>
+                    <Label text="N° Comprobante/Factura:" styleClass="field-label"/>
                     <TextField fx:id="txtComprobante" promptText="F001-000452"/>
                 </VBox>
             </HBox>
@@ -42,41 +42,47 @@
             <Separator/>
 
             <!-- Agregar Productos a la compra -->
-            <Label text="Agregar Productos al Lote:" style="-fx-font-weight: bold; -fx-text-fill: #475569; -fx-font-size: 12px;"/>
+            <Label text="Agregar productos al lote" styleClass="field-label"/>
             <HBox spacing="10.0" alignment="BOTTOM_LEFT">
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Producto:"/>
-                    <ComboBox fx:id="cmbProducto" maxWidth="Infinity" promptText="Seleccione Producto..."/>
+                    <Label text="Producto:" styleClass="section-subtitle"/>
+                    <ComboBox fx:id="cmbProducto" maxWidth="Infinity" promptText="Seleccione producto..."/>
                 </VBox>
                 <VBox spacing="4.0" prefWidth="90.0">
-                    <Label text="Cantidad:"/>
+                    <Label text="Cantidad:" styleClass="section-subtitle"/>
                     <TextField fx:id="txtCantidad" promptText="10"/>
                 </VBox>
                 <VBox spacing="4.0" prefWidth="110.0">
-                    <Label text="P. Compra (S/.):"/>
+                    <Label text="P. Compra (S/.):" styleClass="section-subtitle"/>
                     <TextField fx:id="txtPrecioCompra" promptText="2.50"/>
                 </VBox>
-                <Button text="Agregar" styleClass="btn-primary" onAction="#agregarItemCompra"/>
+                <Button text="Agregar" styleClass="btn-brand" onAction="#agregarItemCompra"/>
             </HBox>
 
-            <!-- Campos adicionales para lote e ingreso/vencimiento -->
-            <HBox fx:id="boxLotePerecible" spacing="10.0">
-                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label text="Código de lote:"/>
-                    <TextField fx:id="txtCodigoLote" promptText="Ej: LOTE-2026-001"/>
-                </VBox>
-                <VBox spacing="4.0" prefWidth="150.0">
-                    <Label text="Ingreso:"/>
-                    <DatePicker fx:id="dpFechaIngreso" maxWidth="Infinity"/>
-                </VBox>
-                <VBox spacing="4.0" prefWidth="150.0">
-                    <Label text="Vencimiento:"/>
-                    <DatePicker fx:id="dpFechaVencimiento" maxWidth="Infinity"/>
-                </VBox>
-            </HBox>
+            <!-- Campos adicionales para lote e ingreso/vencimiento (perecibles) -->
+            <VBox fx:id="boxLotePerecible" spacing="6.0" styleClass="perishable-panel">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="● Lote de producto perecible" styleClass="badge-perishable"/>
+                    <Label text="Registra código de lote y vencimiento" style="-fx-font-size: 11px; -fx-text-fill: #92400E;"/>
+                </HBox>
+                <HBox spacing="10.0">
+                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                        <Label text="Código de lote:" styleClass="field-label"/>
+                        <TextField fx:id="txtCodigoLote" promptText="Ej: LOTE-2026-001"/>
+                    </VBox>
+                    <VBox spacing="4.0" prefWidth="150.0">
+                        <Label text="Ingreso:" styleClass="field-label"/>
+                        <DatePicker fx:id="dpFechaIngreso" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="4.0" prefWidth="150.0">
+                        <Label text="Vencimiento:" styleClass="field-label"/>
+                        <DatePicker fx:id="dpFechaVencimiento" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+            </VBox>
 
             <!-- Tabla de Ítems de la Compra -->
-            <TableView fx:id="tblItemsCompra" VBox.vgrow="ALWAYS">
+            <TableView fx:id="tblItemsCompra" styleClass="modern-table" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colItemProducto" text="Producto" prefWidth="170.0"/>
                     <TableColumn fx:id="colItemCantidad" text="Cantidad" prefWidth="70.0"/>
@@ -89,25 +95,25 @@
             </TableView>
 
             <HBox alignment="CENTER_RIGHT" spacing="10.0">
-                <Button text="Quitar Ítem" styleClass="btn-secondary" onAction="#quitarItemCompra"/>
+                <Button text="Quitar ítem" styleClass="btn-secondary" onAction="#quitarItemCompra"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label text="Total Compra:" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
-                <Label fx:id="lblTotalCompra" text="S/. 0.00" style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #10b981;"/>
+                <Label text="Total compra:" styleClass="field-label"/>
+                <Label fx:id="lblTotalCompra" text="S/. 0.00" style="-fx-font-weight: 700; -fx-font-size: 19px; -fx-text-fill: #0052D4;"/>
             </HBox>
 
-            <Button text="Registrar compra y cargar inventario" maxWidth="Infinity" prefHeight="40.0"
+            <Button text="Registrar compra y cargar inventario" maxWidth="Infinity" prefHeight="42.0"
                     styleClass="btn-success" onAction="#guardarCompra"/>
         </VBox>
 
         <!-- PANEL DERECHO: Historial de Compras -->
-        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="1">
+        <VBox spacing="12.0" styleClass="section-card" GridPane.columnIndex="1">
             <HBox alignment="CENTER_LEFT">
-                <Label text="Historial de compras" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+                <Label text="Historial de compras" styleClass="section-title"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarHistorialCompras"/>
+                <Button text="Actualizar" styleClass="btn-brand-soft" onAction="#cargarHistorialCompras"/>
             </HBox>
 
-            <TableView fx:id="tblHistorialCompras" VBox.vgrow="ALWAYS">
+            <TableView fx:id="tblHistorialCompras" styleClass="modern-table" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colHistId" text="ID" prefWidth="50.0"/>
                     <TableColumn fx:id="colHistProveedor" text="Proveedor" prefWidth="140.0"/>

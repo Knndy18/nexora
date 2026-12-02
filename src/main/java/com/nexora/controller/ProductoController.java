@@ -7,6 +7,7 @@ import com.nexora.model.ProductoPerecible;
 import com.nexora.model.TipoProducto;
 import com.nexora.service.CategoriaService;
 import com.nexora.service.ProductoService;
+import com.nexora.util.UiHelper;
 import com.nexora.util.ValidationException;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -15,6 +16,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
@@ -28,6 +30,7 @@ public class ProductoController implements Initializable {
 
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<Categoria> cmbFiltroCat;
+    @FXML private ComboBox<String> cmbFiltroTipo;
     @FXML private TableView<Producto> tblProductos;
     @FXML private TableColumn<Producto, String> colCodigo;
     @FXML private TableColumn<Producto, String> colNombre;
@@ -87,12 +90,37 @@ public class ProductoController implements Initializable {
 
         colEstado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().isActivo() ? "Activo" : "Inactivo"));
 
+        UiHelper.configurarColumnaTipo(colTipo);
+        UiHelper.configurarColumnaStock(colStock, Producto::getStockMinimo);
+        UiHelper.configurarColumnaMoneda(colPCompra);
+        UiHelper.configurarColumnaMoneda(colPVenta);
+        UiHelper.configurarColumnaVencimiento(colVencimiento);
+        colEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                Label badge = new Label(item);
+                badge.getStyleClass().add("Activo".equals(item) ? "badge-success" : "badge-neutral");
+                badge.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+                setGraphic(badge);
+                setText(null);
+                setAlignment(Pos.CENTER);
+            }
+        });
+
         tblProductos.setItems(listaProductos);
     }
 
     private void configurarFormulario() {
         cmbTipoForm.setItems(FXCollections.observableArrayList(TipoProducto.values()));
         cmbTipoForm.getSelectionModel().select(TipoProducto.UNITARIO);
+        cmbFiltroTipo.setItems(FXCollections.observableArrayList("Todos los tipos", "Perecibles", "Unitarios"));
+        cmbFiltroTipo.getSelectionModel().selectFirst();
         cambiarTipoProductoForm();
         btnDesactivar.setDisable(true);
     }
@@ -110,7 +138,7 @@ public class ProductoController implements Initializable {
 
     public void cargarProductos() {
         listaProductos.setAll(productoService.listarTodos());
-        tblProductos.setItems(listaProductos);
+        filtrar();
     }
 
     @FXML
@@ -235,8 +263,9 @@ public class ProductoController implements Initializable {
     public void filtrar() {
         String texto = txtBuscar.getText() != null ? txtBuscar.getText().trim().toLowerCase() : "";
         Categoria cat = cmbFiltroCat.getValue();
+        String tipoFiltro = cmbFiltroTipo != null ? cmbFiltroTipo.getValue() : null;
 
-        List<Producto> filtrados = productoService.listarTodos().stream()
+        List<Producto> filtrados = listaProductos.stream()
                 .filter(p -> {
                     boolean coincideTexto = texto.isEmpty()
                             || p.getNombre().toLowerCase().contains(texto)
@@ -245,7 +274,11 @@ public class ProductoController implements Initializable {
                     boolean coincideCat = cat == null || cat.getId() == null
                             || p.getIdCategoria().equals(cat.getId());
 
-                    return coincideTexto && coincideCat;
+                    boolean coincideTipo = tipoFiltro == null || "Todos los tipos".equals(tipoFiltro)
+                            || ("Perecibles".equals(tipoFiltro) && p.getTipo() == TipoProducto.PERECIBLE)
+                            || ("Unitarios".equals(tipoFiltro) && p.getTipo() == TipoProducto.UNITARIO);
+
+                    return coincideTexto && coincideCat && coincideTipo;
                 })
                 .toList();
 
