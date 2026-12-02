@@ -5,92 +5,172 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;"
+<ScrollPane fitToWidth="true" styleClass="dashboard-scroll"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.nexora.controller.DashboardController">
 
-    <VBox spacing="16.0">
+    <VBox spacing="18.0" styleClass="dashboard-root">
         <padding>
-            <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+            <Insets top="22.0" right="24.0" bottom="26.0" left="24.0"/>
         </padding>
 
-        <!-- Cabecera de la Vista -->
-        <HBox alignment="CENTER_LEFT" spacing="12.0">
-            <VBox spacing="2.0">
-                <Label text="Resumen general" styleClass="view-title"/>
-                <Label text="Inventario, ventas y alertas operativas" styleClass="view-subtitle"/>
+        <!-- Cabecera moderna con identidad azul NEXORA -->
+        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="dashboard-header">
+            <VBox spacing="4.0">
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Label text="Resumen general" styleClass="view-title-brand"/>
+                    <Label text="PANEL EN VIVO" styleClass="pill-brand"/>
+                </HBox>
+                <Label text="Ventas, ganancia diaria y estado operativo del inventario" styleClass="view-subtitle-brand"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarDatosDashboard"/>
+            <Button text="Actualizar" styleClass="btn-brand" onAction="#cargarDatosDashboard"/>
         </HBox>
 
-        <!-- Indicadores principales -->
+        <!-- Indicadores principales (tarjetas con tintes claros suaves, sin bordes genéricos) -->
         <GridPane hgap="14.0" vgap="14.0">
             <columnConstraints>
                 <ColumnConstraints percentWidth="25.0"/><ColumnConstraints percentWidth="25.0"/>
                 <ColumnConstraints percentWidth="25.0"/><ColumnConstraints percentWidth="25.0"/>
             </columnConstraints>
 
-            <VBox spacing="5.0" styleClass="card, kpi-accent-green" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                <Label text="VENTAS DEL DÍA" styleClass="kpi-title"/><Label fx:id="lblVentasHoy" text="S/. 0.00" styleClass="kpi-value"/>
-            </VBox>
-            <VBox spacing="5.0" styleClass="card, kpi-accent-blue" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                <Label text="OPERACIONES DEL DÍA" styleClass="kpi-title"/><Label fx:id="lblVentasHoyCantidad" text="0" styleClass="kpi-value"/>
-            </VBox>
-            <VBox spacing="5.0" styleClass="card, kpi-accent-purple" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                <Label text="PRODUCTOS REGISTRADOS" styleClass="kpi-title"/><Label fx:id="lblProductosTotal" text="0" styleClass="kpi-value"/>
-            </VBox>
-            <VBox spacing="5.0" styleClass="card, kpi-accent-blue" GridPane.columnIndex="3" GridPane.rowIndex="0">
-                <Label text="VALOR DEL INVENTARIO" styleClass="kpi-title"/><Label fx:id="lblValorInventario" text="S/. 0.00" styleClass="kpi-value"/>
+            <!-- Fila 1: Métricas financieras y catálogo -->
+            <VBox spacing="8.0" styleClass="kpi-card-hero" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="VENTAS DEL DÍA" styleClass="kpi-title-hero"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="HOY" minWidth="-Infinity" styleClass="kpi-pill-hero"/>
+                </HBox>
+                <Label fx:id="lblVentasHoy" text="S/. 0.00" styleClass="kpi-value-hero"/>
+                <Label text="Ingreso facturado en el día" styleClass="kpi-sub-hero"/>
             </VBox>
 
-            <VBox spacing="5.0" styleClass="card, kpi-accent-orange" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                <Label text="STOCK BAJO" styleClass="kpi-title"/><Label fx:id="lblStockBajo" text="0" styleClass="kpi-value"/>
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-sky" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="OPERACIONES" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="TICKETS" minWidth="-Infinity" styleClass="kpi-pill, pill-sky"/>
+                </HBox>
+                <Label fx:id="lblVentasHoyCantidad" text="0" styleClass="kpi-value"/>
+                <Label text="Ventas realizadas hoy" styleClass="kpi-sub"/>
             </VBox>
-            <VBox spacing="5.0" styleClass="card, kpi-accent-red" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                <Label text="PRODUCTOS AGOTADOS" styleClass="kpi-title"/><Label fx:id="lblAgotados" text="0" styleClass="kpi-value"/>
+
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-indigo" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                    <Label text="PRODUCTOS" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="ACTIVOS" minWidth="-Infinity" styleClass="kpi-pill, pill-indigo"/>
+                </HBox>
+                <Label fx:id="lblProductosTotal" text="0" styleClass="kpi-value"/>
+                <Label text="Artículos en catálogo" styleClass="kpi-sub"/>
             </VBox>
-            <VBox spacing="5.0" styleClass="card, kpi-accent-orange" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                <Label text="PRÓXIMOS A VENCER" styleClass="kpi-title"/><Label fx:id="lblProximosVencer" text="0" styleClass="kpi-value"/>
+
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-mint" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                    <Label text="INVENTARIO" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="CAPITAL" minWidth="-Infinity" styleClass="kpi-pill, pill-mint"/>
+                </HBox>
+                <Label fx:id="lblValorInventario" text="S/. 0.00" styleClass="kpi-value"/>
+                <Label text="Costo total en almacén" styleClass="kpi-sub"/>
             </VBox>
-            <VBox spacing="5.0" styleClass="card, kpi-accent-red" GridPane.columnIndex="3" GridPane.rowIndex="1">
-                <Label text="PRODUCTOS VENCIDOS" styleClass="kpi-title"/><Label fx:id="lblVencidos" text="0" styleClass="kpi-value"/>
+
+            <!-- Fila 2: Salud de stock y vencimientos -->
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-amber" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="STOCK BAJO" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="REPONER" minWidth="-Infinity" styleClass="kpi-pill, pill-amber"/>
+                </HBox>
+                <Label fx:id="lblStockBajo" text="0" styleClass="kpi-value"/>
+                <Label text="Por debajo del mínimo" styleClass="kpi-sub"/>
+            </VBox>
+
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-rose" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="AGOTADOS" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="SIN STOCK" minWidth="-Infinity" styleClass="kpi-pill, pill-rose"/>
+                </HBox>
+                <Label fx:id="lblAgotados" text="0" styleClass="kpi-value"/>
+                <Label text="Requieren compra urgente" styleClass="kpi-sub"/>
+            </VBox>
+
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-orange" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                    <Label text="POR VENCER" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="ALERTA" minWidth="-Infinity" styleClass="kpi-pill, pill-orange"/>
+                </HBox>
+                <Label fx:id="lblProximosVencer" text="0" styleClass="kpi-value"/>
+                <Label text="Stock crítico / rotación" styleClass="kpi-sub"/>
+            </VBox>
+
+            <VBox spacing="8.0" styleClass="kpi-card, kpi-tint-crimson" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="VENCIDOS" styleClass="kpi-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="CRÍTICO" minWidth="-Infinity" styleClass="kpi-pill, pill-rose"/>
+                </HBox>
+                <Label fx:id="lblVencidos" text="0" styleClass="kpi-value"/>
+                <Label text="Lotes fuera de fecha" styleClass="kpi-sub"/>
             </VBox>
         </GridPane>
 
-        <!-- Fila de Gráfica y Tabla de Alertas -->
+        <!-- Fila principal: Gráfico moderno de líneas/área + Tabla de reposición -->
         <GridPane hgap="16.0" vgap="16.0">
             <columnConstraints>
-                <ColumnConstraints percentWidth="55.0"/>
-                <ColumnConstraints percentWidth="45.0"/>
+                <ColumnConstraints percentWidth="58.0"/>
+                <ColumnConstraints percentWidth="42.0"/>
             </columnConstraints>
 
-            <!-- Gráfico de Ventas -->
-            <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="0" prefHeight="340.0">
-                <Label text="Ventas Recientes por Día (S/.)" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #334155;"/>
-                <BarChart fx:id="chartVentas" legendVisible="false" animated="false" VBox.vgrow="ALWAYS">
+            <!-- Gráfico de Línea/Área: Ventas y Ganancia por Día -->
+            <VBox spacing="12.0" styleClass="section-card, chart-card-tint" GridPane.columnIndex="0" prefHeight="365.0">
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                        <Label text="Ventas y ganancia por día" styleClass="section-title"/>
+                        <Label text="Ingresos y utilidad neta diaria" styleClass="section-subtitle"/>
+                    </VBox>
+                    <HBox spacing="8.0" alignment="CENTER_RIGHT" minWidth="-Infinity">
+                        <VBox alignment="CENTER_RIGHT" minWidth="-Infinity" styleClass="metric-chip, metric-chip-blue">
+                            <Label text="VENTAS 7D" minWidth="-Infinity" styleClass="metric-chip-label"/>
+                            <Label fx:id="lblTotalPeriodo" text="S/. 0.00" minWidth="-Infinity" styleClass="metric-chip-value-blue"/>
+                        </VBox>
+                        <VBox alignment="CENTER_RIGHT" minWidth="-Infinity" styleClass="metric-chip, metric-chip-cyan">
+                            <Label text="GANANCIA 7D" minWidth="-Infinity" styleClass="metric-chip-label"/>
+                            <Label fx:id="lblGananciaPeriodo" text="S/. 0.00" minWidth="-Infinity" styleClass="metric-chip-value-cyan"/>
+                        </VBox>
+                    </HBox>
+                </HBox>
+
+                <AreaChart fx:id="chartVentas" styleClass="nexora-area-chart"
+                           createSymbols="true" animated="false" legendVisible="true" VBox.vgrow="ALWAYS">
                     <xAxis>
-                        <CategoryAxis label="Fecha"/>
+                        <CategoryAxis fx:id="xAxisDias" animated="false" gapStartAndEnd="false"/>
                     </xAxis>
                     <yAxis>
-                        <NumberAxis label="Monto (S/.)"/>
+                        <NumberAxis fx:id="yAxisMontos" animated="false" forceZeroInRange="true"/>
                     </yAxis>
-                </BarChart>
+                </AreaChart>
             </VBox>
 
             <!-- Tabla de Stock Crítico -->
-            <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="1" prefHeight="340.0">
-                <HBox alignment="CENTER_LEFT">
-                    <Label text="Productos por reponer" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #b91c1c;"/>
+            <VBox spacing="12.0" styleClass="section-card, stock-card-tint" GridPane.columnIndex="1" prefHeight="365.0">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <VBox spacing="2.0">
+                        <Label text="Productos por reponer" styleClass="section-title"/>
+                        <Label text="Existencias por debajo del umbral mínimo" styleClass="section-subtitle"/>
+                    </VBox>
                     <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lblConteoCriticos" text="0 ítems" styleClass="kpi-pill, pill-rose"/>
                 </HBox>
 
-                <TableView fx:id="tblStockCritico" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tblStockCritico" styleClass="modern-table" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colCodigoCritico" text="Código" prefWidth="75.0"/>
-                        <TableColumn fx:id="colNombreCritico" text="Producto" prefWidth="150.0"/>
+                        <TableColumn fx:id="colCodigoCritico" text="Código" prefWidth="78.0"/>
+                        <TableColumn fx:id="colNombreCritico" text="Producto" prefWidth="142.0"/>
                         <TableColumn fx:id="colStockActual" text="Stock" prefWidth="60.0"/>
-                        <TableColumn fx:id="colStockMinimo" text="Mínimo" prefWidth="65.0"/>
+                        <TableColumn fx:id="colStockMinimo" text="Mínimo" prefWidth="78.0"/>
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -99,20 +179,39 @@
             </VBox>
         </GridPane>
 
-        <!-- Registro de Eventos Observer -->
-        <VBox spacing="8.0" styleClass="card">
-            <Label text="Movimientos y alertas recientes" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
-            <ListView fx:id="lstBitacoraObserver" prefHeight="95.0"/>
-        </VBox>
+        <!-- Fila inferior: 2 columnas equilibradas para alertas y vencimientos -->
+        <GridPane hgap="16.0" vgap="16.0">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50.0"/>
+                <ColumnConstraints percentWidth="50.0"/>
+            </columnConstraints>
 
-        <!-- Requieren atención -->
-        <VBox spacing="8.0" styleClass="card">
-            <HBox alignment="CENTER_LEFT">
-                <VBox spacing="2.0"><Label text="Requieren atención" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1D1D1F;"/><Label text="Vencimientos y promociones de lotes" styleClass="view-subtitle"/></VBox>
-                <Region HBox.hgrow="ALWAYS"/><Button text="Ver todas" styleClass="btn-secondary" onAction="#abrirAlertas"/>
-            </HBox>
-            <ListView fx:id="lstRequierenAtencion" prefHeight="120.0"/>
-        </VBox>
+            <!-- Registro de Eventos Observer -->
+            <VBox spacing="10.0" styleClass="section-card" GridPane.columnIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <VBox spacing="2.0">
+                        <Label text="Movimientos y alertas recientes" styleClass="section-title"/>
+                        <Label text="Notificaciones generadas en tiempo real" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="BITÁCORA" styleClass="kpi-pill, pill-sky"/>
+                </HBox>
+                <ListView fx:id="lstBitacoraObserver" styleClass="modern-list" prefHeight="155.0"/>
+            </VBox>
+
+            <!-- Requieren atención -->
+            <VBox spacing="10.0" styleClass="section-card" GridPane.columnIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <VBox spacing="2.0">
+                        <Label text="Requieren atención" styleClass="section-title"/>
+                        <Label text="Vencimientos y promociones de lotes" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Ver todas" styleClass="btn-brand-soft" onAction="#abrirAlertas"/>
+                </HBox>
+                <ListView fx:id="lstRequierenAtencion" styleClass="modern-list" prefHeight="155.0"/>
+            </VBox>
+        </GridPane>
 
     </VBox>
 </ScrollPane>

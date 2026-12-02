@@ -125,7 +125,11 @@ public class VentaService {
                 pendiente -= cantidad;
             }
 
-            if (pendiente > 0) throw new StockInsuficienteException(det.getProducto().getCodigo(), det.getProducto().getStock(), det.getCantidad());
+            if (pendiente > 0) {
+                int disponibleLotes = loteRepository.listarFefo(det.getProducto().getId()).stream()
+                        .mapToInt(LoteProducto::getCantidadDisponible).sum();
+                throw new StockInsuficienteException(det.getProducto().getCodigo(), disponibleLotes, det.getCantidad());
+            }
 
             det.setLotesAsignados(asignaciones);
             if (!asignaciones.isEmpty()) {

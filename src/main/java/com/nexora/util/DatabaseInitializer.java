@@ -141,6 +141,7 @@ public class DatabaseInitializer {
         agregarColumnaSiNoExiste(conn, "lote_producto", "cantidad_inicial", "INTEGER NOT NULL DEFAULT 0");
         agregarColumnaSiNoExiste(conn, "lote_producto", "costo_unitario", "REAL NOT NULL DEFAULT 0");
         crearTablaDetalleVentaLoteSiExisteDetalle(conn);
+        migrarStockPerecibleALotes(conn);
     }
 
     private static void agregarColumnaSiNoExiste(Connection conn, String tabla, String columna, String definicion) throws SQLException {
@@ -163,6 +164,34 @@ public class DatabaseInitializer {
     private static void crearTablaDetalleVentaLoteSiExisteDetalle(Connection conn) throws SQLException {
         try (Statement stmt = conn.createStatement()) {
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS detalle_venta_lote (id INTEGER PRIMARY KEY AUTOINCREMENT, id_detalle_venta INTEGER NOT NULL REFERENCES detalle_venta(id) ON DELETE CASCADE, id_lote INTEGER NOT NULL REFERENCES lote_producto(id), cantidad INTEGER NOT NULL CHECK(cantidad > 0), precio_unitario REAL NOT NULL, porcentaje_descuento REAL NOT NULL DEFAULT 0, subtotal REAL NOT NULL)");
+        }
+    }
+
+    private static void migrarStockPerecibleALotes(Connection conn) throws SQLException {
+        String sql = "SELECT p.id,p.codigo,p.stock,p.precio_compra,p.fecha_vencimiento " +
+                "FROM producto p WHERE p.tipo='PERECIBLE' AND p.stock>0 AND p.activo=1 " +
+                "AND NOT EXISTS (SELECT 1 FROM lote_producto l WHERE l.id_producto=p.id AND l.cantidad_disponible>0)";
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int idProducto = rs.getInt("id");
+                int stock = rs.getInt("stock");
+                String codigo = rs.getString("codigo");
+                String fecha = rs.getString("fecha_vencimiento");
+                String fechaIngreso = java.time.LocalDate.now().toString();
+
+                String insert = "INSERT INTO lote_producto(id_producto,codigo_lote,fecha_ingreso,fecha_vencimiento,cantidad_disponible,cantidad_inicial,costo_unitario,estado) VALUES(?,?,?,?,?,?,?,?)";
+                try (PreparedStatement lote = conn.prepareStatement(insert)) {
+                    lote.setInt(1, idProducto);
+                    lote.setString(2, codigo + "-AUTO");
+                    lote.setString(3, fechaIngreso);
+                    if (fecha != null && !fecha.isBlank()) lote.setString(4, fecha); else lote.setNull(4, java.sql.Types.VARCHAR);
+                    lote.setInt(5, stock);
+                    lote.setInt(6, stock);
+                    lote.setDouble(7, rs.getDouble("precio_compra"));
+                    lote.setString(8, "VIGENTE");
+                    lote.executeUpdate();
+                }
+            }
         }
     }
 }

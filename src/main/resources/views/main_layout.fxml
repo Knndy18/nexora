@@ -47,19 +47,19 @@
 
     <!-- ENCABEZADO SUPERIOR -->
     <top>
-        <HBox alignment="CENTER_RIGHT" spacing="10.0" prefHeight="58.0" style="-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E5E7EB transparent;">
+        <HBox alignment="CENTER_RIGHT" spacing="10.0" prefHeight="58.0" styleClass="topbar">
             <padding><Insets top="8.0" right="18.0" bottom="8.0" left="18.0"/></padding>
-            <Label fx:id="lblUsuario" style="-fx-font-weight: 700; -fx-text-fill: #1D1D1F;"/>
-            <Label fx:id="lblRol" styleClass="badge-neutral"/>
+            <Label fx:id="lblUsuario" style="-fx-font-weight: 700; -fx-text-fill: #0F172A;"/>
+            <Label fx:id="lblRol" styleClass="badge-brand"/>
             <Button text="Cambiar contraseña" styleClass="btn-secondary" onAction="#cambiarPassword"/>
             <Button text="Cerrar sesión" styleClass="btn-danger" onAction="#cerrarSesion"/>
-            <Button fx:id="btnCampana" text="Alertas: 0" styleClass="btn-secondary" onAction="#mostrarPanelAlertas"/>
+            <Button fx:id="btnCampana" text="Alertas: 0" styleClass="btn-brand-soft" onAction="#mostrarPanelAlertas"/>
         </HBox>
     </top>
 
     <!-- CONTENEDOR CENTRAL DINÁMICO -->
     <center>
-        <StackPane fx:id="contentArea" style="-fx-background-color: #f8fafc;"/>
+        <StackPane fx:id="contentArea" styleClass="content-area"/>
     </center>
 
 </BorderPane>

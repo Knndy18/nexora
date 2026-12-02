@@ -36,14 +36,24 @@ public class ReporteService {
     public static class VentaDiaDTO {
         private final String fecha;
         private final double total;
+        private final double ganancia;
+        private final int operaciones;
 
         public VentaDiaDTO(String fecha, double total) {
+            this(fecha, total, 0.0, 0);
+        }
+
+        public VentaDiaDTO(String fecha, double total, double ganancia, int operaciones) {
             this.fecha = fecha;
             this.total = total;
+            this.ganancia = ganancia;
+            this.operaciones = operaciones;
         }
 
         public String getFecha() { return fecha; }
         public double getTotal() { return total; }
+        public double getGanancia() { return ganancia; }
+        public int getOperaciones() { return operaciones; }
     }
 
     public static class ProductoRankingDTO {
@@ -167,14 +177,29 @@ public class ReporteService {
                 }
             }
 
-            // Ventas agrupadas por los últimos 7 días
+            // Ventas y ganancia agrupadas por los últimos 7 días con movimiento (en orden cronológico)
             List<VentaDiaDTO> dias = new ArrayList<>();
-            String sqlDias = "SELECT SUBSTR(fecha, 1, 10) as dia, SUM(total) as diario " +
-                    "FROM venta GROUP BY SUBSTR(fecha, 1, 10) ORDER BY dia DESC LIMIT 7";
+            String sqlDias = "SELECT sub.dia, sub.diario, COALESCE(g.costo, 0) as costo, sub.ops " +
+                    "FROM (" +
+                    "    SELECT SUBSTR(fecha, 1, 10) as dia, SUM(total) as diario, COUNT(*) as ops " +
+                    "    FROM venta GROUP BY SUBSTR(fecha, 1, 10) ORDER BY dia DESC LIMIT 7" +
+                    ") sub " +
+                    "LEFT JOIN (" +
+                    "    SELECT SUBSTR(v.fecha, 1, 10) as dia, SUM(dv.cantidad * p.precio_compra) as costo " +
+                    "    FROM venta v " +
+                    "    JOIN detalle_venta dv ON dv.id_venta = v.id " +
+                    "    JOIN producto p ON dv.id_producto = p.id " +
+                    "    GROUP BY SUBSTR(v.fecha, 1, 10)" +
+                    ") g ON g.dia = sub.dia " +
+                    "ORDER BY sub.dia ASC";
             try (PreparedStatement ps = conn.prepareStatement(sqlDias);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    dias.add(new VentaDiaDTO(rs.getString("dia"), rs.getDouble("diario")));
+                    double diario = Math.round(rs.getDouble("diario") * 100.0) / 100.0;
+                    double costo = rs.getDouble("costo");
+                    double ganancia = Math.round((diario - costo) * 100.0) / 100.0;
+                    int ops = rs.getInt("ops");
+                    dias.add(new VentaDiaDTO(rs.getString("dia"), diario, ganancia, ops));
                 }
             }
             dto.setVentasDias(dias);
