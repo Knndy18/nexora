@@ -137,6 +137,10 @@ public class DatabaseInitializer {
         agregarColumnaSiNoExiste(conn, "venta", "id_usuario", "INTEGER REFERENCES usuario(id)");
         agregarColumnaSiNoExiste(conn, "compra", "id_usuario", "INTEGER REFERENCES usuario(id)");
         agregarColumnaSiNoExiste(conn, "movimiento_stock", "id_usuario", "INTEGER REFERENCES usuario(id)");
+        agregarColumnaSiNoExiste(conn, "detalle_venta", "id_lote", "INTEGER REFERENCES lote_producto(id)");
+        agregarColumnaSiNoExiste(conn, "lote_producto", "cantidad_inicial", "INTEGER NOT NULL DEFAULT 0");
+        agregarColumnaSiNoExiste(conn, "lote_producto", "costo_unitario", "REAL NOT NULL DEFAULT 0");
+        crearTablaDetalleVentaLoteSiExisteDetalle(conn);
     }
 
     private static void agregarColumnaSiNoExiste(Connection conn, String tabla, String columna, String definicion) throws SQLException {
@@ -153,6 +157,12 @@ public class DatabaseInitializer {
             try (Statement stmt = conn.createStatement()) {
                 stmt.executeUpdate("ALTER TABLE " + tabla + " ADD COLUMN " + columna + " " + definicion);
             }
+        }
+    }
+
+    private static void crearTablaDetalleVentaLoteSiExisteDetalle(Connection conn) throws SQLException {
+        try (Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS detalle_venta_lote (id INTEGER PRIMARY KEY AUTOINCREMENT, id_detalle_venta INTEGER NOT NULL REFERENCES detalle_venta(id) ON DELETE CASCADE, id_lote INTEGER NOT NULL REFERENCES lote_producto(id), cantidad INTEGER NOT NULL CHECK(cantidad > 0), precio_unitario REAL NOT NULL, porcentaje_descuento REAL NOT NULL DEFAULT 0, subtotal REAL NOT NULL)");
         }
     }
 }

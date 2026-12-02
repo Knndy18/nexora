@@ -41,14 +41,21 @@ public class MainLayoutController implements Initializable {
     @FXML private Button btnInventario;
     @FXML private Button btnReportes;
     @FXML private Button btnUsuarios;
+    @FXML private Button btnAlertas;
+    @FXML private Button btnConfiguracion;
+    @FXML private Button btnCampana;
 
     private Button botonActivo;
     private final Map<String, Node> vistasCacheadas = new HashMap<>();
     private final UsuarioService usuarioService = new UsuarioService();
     private final AuditoriaService auditoriaService = new AuditoriaService();
 
+    private static MainLayoutController instancia;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        instancia = this;
+
         Usuario usuario = SesionActual.getUsuario().orElse(null);
         if (usuario == null) {
             cerrarSesion();
@@ -60,6 +67,7 @@ public class MainLayoutController implements Initializable {
 
         configurarPermisos(usuario);
         mostrarDashboard();
+        actualizarCampana();
     }
 
     private void configurarPermisos(Usuario usuario) {
@@ -77,6 +85,10 @@ public class MainLayoutController implements Initializable {
         btnReportes.setVisible(admin);
         btnReportes.setManaged(admin);
         btnProductos.setDisable(!admin && !usuario.esAdministrador());
+        btnAlertas.setVisible(true);
+        btnAlertas.setManaged(true);
+        btnConfiguracion.setVisible(admin);
+        btnConfiguracion.setManaged(admin);
     }
 
     @FXML public void mostrarDashboard() { cargarVistaRecargando("/views/dashboard.fxml", btnDashboard); }
@@ -88,6 +100,8 @@ public class MainLayoutController implements Initializable {
     @FXML public void mostrarInventario() { exigirAdministrador(); cargarVistaRecargando("/views/inventario.fxml", btnInventario); }
     @FXML public void mostrarReportes() { exigirAdministrador(); cargarVistaRecargando("/views/reportes.fxml", btnReportes); }
     @FXML public void mostrarUsuarios() { exigirAdministrador(); cargarVistaRecargando("/views/usuarios.fxml", btnUsuarios); }
+    @FXML public void mostrarAlertas() { cargarVistaRecargando("/views/alertas.fxml", btnAlertas); }
+    @FXML public void mostrarConfiguracion() { exigirAdministrador(); cargarVistaRecargando("/views/configuracion.fxml", btnConfiguracion); }
 
     @FXML
     public void cambiarPassword() {
@@ -171,5 +185,27 @@ public class MainLayoutController implements Initializable {
     private void mostrarMensaje(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo, mensaje, ButtonType.OK);
         alert.setTitle(titulo); alert.setHeaderText(null); alert.showAndWait();
+    }
+
+    @FXML public void mostrarPanelAlertas() {
+        actualizarCampana();
+        mostrarAlertas();
+    }
+
+    private void actualizarCampana() {
+        int total = new com.nexora.service.AlertaVencimientoService().listarIncidencias().size();
+        btnCampana.setText("Alertas: " + total);
+    }
+
+    public static MainLayoutController getInstancia() {
+        return instancia;
+    }
+
+    public static void setInstancia(MainLayoutController instancia) {
+        MainLayoutController.instancia = instancia;
+    }
+
+    public static void abrirCentroAlertas() {
+        if (instancia != null) instancia.mostrarAlertas();
     }
 }

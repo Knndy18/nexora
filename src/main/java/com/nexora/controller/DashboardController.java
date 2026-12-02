@@ -39,6 +39,7 @@ public class DashboardController implements Initializable {
     @FXML private TableColumn<Producto, Number> colStockMinimo;
 
     @FXML private ListView<String> lstBitacoraObserver;
+    @FXML private ListView<String> lstRequierenAtencion;
 
     private final ReporteService reporteService = new ReporteService();
 
@@ -95,5 +96,20 @@ public class DashboardController implements Initializable {
             }
         }
         lstBitacoraObserver.setItems(alertas);
+
+        // Alertas de vencimiento
+        java.util.List<com.nexora.model.AlertaVencimiento> incidencias =
+                new com.nexora.service.AlertaVencimientoService().listarIncidencias();
+        ObservableList<String> requeridas = FXCollections.observableArrayList();
+        incidencias.stream().limit(8).forEach(a -> requeridas.add(a.getNombreProducto()
+                + " — Lote " + a.getCodigoLote()
+                + " — " + a.getCantidadDisponible() + " unidades"
+                + " — " + a.getDiasRestantes() + " días"));
+        if (requeridas.isEmpty()) requeridas.add("No existen vencimientos ni promociones pendientes.");
+        lstRequierenAtencion.setItems(requeridas);
+    }
+
+    @FXML public void abrirAlertas() {
+        MainLayoutController.abrirCentroAlertas();
     }
 }

@@ -1,5 +1,8 @@
 package com.nexora.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DetalleVenta {
     private Integer id;
     private Integer idVenta;
@@ -8,8 +11,11 @@ public class DetalleVenta {
     private double precioUnitario;
     private double subtotal;
     private Integer idLote;
+    private List<LoteAsignadoVenta> lotesAsignados;
 
-    public DetalleVenta() {}
+    public DetalleVenta() {
+        this.lotesAsignados = new ArrayList<>();
+    }
 
     public DetalleVenta(Integer id, Integer idVenta, Producto producto, int cantidad, double precioUnitario, double subtotal, Integer idLote) {
         this.id = id;
@@ -19,6 +25,7 @@ public class DetalleVenta {
         this.precioUnitario = precioUnitario;
         this.subtotal = subtotal;
         this.idLote = idLote;
+        this.lotesAsignados = new ArrayList<>();
     }
 
     public DetalleVenta(Producto producto, int cantidad) {
@@ -26,6 +33,7 @@ public class DetalleVenta {
         this.cantidad = cantidad;
         this.precioUnitario = (producto != null) ? producto.calcularPrecio() : 0.0;
         this.subtotal = Math.round((this.precioUnitario * cantidad) * 100.0) / 100.0;
+        this.lotesAsignados = new ArrayList<>();
     }
 
     public void recalcularSubtotal() {
@@ -57,4 +65,7 @@ public class DetalleVenta {
     public void setSubtotal(double subtotal) { this.subtotal = subtotal; }
     public Integer getIdLote() { return idLote; }
     public void setIdLote(Integer idLote) { this.idLote = idLote; }
+
+    public List<LoteAsignadoVenta> getLotesAsignados() { return lotesAsignados; }
+    public void setLotesAsignados(List<LoteAsignadoVenta> lotesAsignados) { this.lotesAsignados = lotesAsignados != null ? lotesAsignados : new ArrayList<>(); }
 }

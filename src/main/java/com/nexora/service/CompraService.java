@@ -86,7 +86,8 @@ public class CompraService {
                     com.nexora.model.LoteProducto lote = new com.nexora.model.LoteProducto(
                             null, det.getProducto().getId(), det.getCodigoLote(),
                             det.getFechaIngreso() != null ? det.getFechaIngreso() : compra.getFecha().toLocalDate(),
-                            det.getFechaVencimiento(), det.getCantidad(), "VIGENTE");
+                            det.getFechaVencimiento(), det.getCantidad(), det.getCantidad(),
+                            det.getPrecioUnitario(), "VIGENTE");
                     lote.actualizarEstado();
                     new com.nexora.repository.LoteProductoRepository().guardar(lote, conn);
                 }

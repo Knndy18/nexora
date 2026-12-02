@@ -1,37 +1,73 @@
 package com.nexora.service;
 
+import com.nexora.model.EstadoVencimiento;
+import com.nexora.model.LoteProducto;
 import com.nexora.util.DatabaseConnection;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.*;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class VencimientoService {
 
-    public record ResultadoDescuento(double porcentaje, double precioFinal, String motivo) {}
+    public record ResultadoVencimiento(long diasRestantes, EstadoVencimiento estado,
+                                       double porcentajeDescuento, double precioFinal,
+                                       double importeDescuento, String motivo) {}
 
-    public ResultadoDescuento calcular(LocalDate vencimiento, double precioBase) {
-        if (vencimiento == null) return new ResultadoDescuento(0, precioBase, "Sin promoción por vencimiento");
+    public ResultadoVencimiento calcular(LoteProducto lote, double precioBase) {
+        if (lote == null || lote.getFechaVencimiento() == null) {
+            return new ResultadoVencimiento(0, EstadoVencimiento.VIGENTE, 0, precioBase, 0,
+                    "Sin fecha de vencimiento");
+        }
+        return calcular(lote.getFechaVencimiento(), precioBase);
+    }
 
+    public ResultadoVencimiento calcular(LocalDate vencimiento, double precioBase) {
         long dias = ChronoUnit.DAYS.between(LocalDate.now(), vencimiento);
-        if (dias < 0) return new ResultadoDescuento(0, 0, "Producto vencido; no disponible para venta");
 
-        double porcentaje = 0;
-        String sql = "SELECT dias_restantes, porcentaje FROM regla_descuento_vencimiento " +
-                "WHERE activa=1 AND dias_restantes>=? ORDER BY dias_restantes ASC LIMIT 1";
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, dias);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) porcentaje = rs.getDouble("porcentaje");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Error al calcular promoción por vencimiento: " + e.getMessage(), e);
+        if (dias < 0) {
+            return new ResultadoVencimiento(dias, EstadoVencimiento.VENCIDO, 0, 0, precioBase,
+                    "Lote vencido; no disponible para la venta");
         }
 
-        if (porcentaje <= 0) return new ResultadoDescuento(0, precioBase, "Precio vigente");
+        double porcentaje;
+        if (dias == 0) porcentaje = descuentoConfigurado(3);
+        else if (dias <= 3) porcentaje = descuentoConfigurado(3);
+        else if (dias <= 7) porcentaje = descuentoConfigurado(7);
+        else if (dias <= 15) porcentaje = descuentoConfigurado(15);
+        else if (dias <= 30) porcentaje = descuentoConfigurado(30);
+        else porcentaje = 0;
+
+        EstadoVencimiento estado = dias == 0 ? EstadoVencimiento.VENCE_HOY
+                : (dias <= 30 ? EstadoVencimiento.PROXIMO_A_VENCER : EstadoVencimiento.VIGENTE);
+
         double finalValue = Math.round(precioBase * (1 - porcentaje / 100.0) * 100.0) / 100.0;
-        return new ResultadoDescuento(porcentaje, finalValue, dias + " días para vencer — descuento del " + (int) porcentaje + "%");
+        double descuento = Math.round((precioBase - finalValue) * 100.0) / 100.0;
+        String motivo = porcentaje > 0
+                ? "Promoción por vencimiento: " + dias + " día(s) restante(s), " + (int) porcentaje + "%"
+                : "Precio vigente";
+
+        return new ResultadoVencimiento(dias, estado, porcentaje, finalValue, descuento, motivo);
+    }
+
+    public double descuentoConfigurado(int diasLimite) {
+        String sql = "SELECT porcentaje FROM regla_descuento_vencimiento " +
+                "WHERE activa=1 AND dias_restantes=?";
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, diasLimite);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getDouble("porcentaje");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al consultar reglas de vencimiento: " + e.getMessage(), e);
+        }
+
+        return switch (diasLimite) {
+            case 30 -> 5.0;
+            case 15 -> 10.0;
+            case 7 -> 20.0;
+            case 3 -> 40.0;
+            default -> 0.0;
+        };
     }
 }

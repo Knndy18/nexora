@@ -105,5 +105,14 @@
             <ListView fx:id="lstBitacoraObserver" prefHeight="95.0"/>
         </VBox>
 
+        <!-- Requieren atención -->
+        <VBox spacing="8.0" styleClass="card">
+            <HBox alignment="CENTER_LEFT">
+                <VBox spacing="2.0"><Label text="Requieren atención" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1D1D1F;"/><Label text="Vencimientos y promociones de lotes" styleClass="view-subtitle"/></VBox>
+                <Region HBox.hgrow="ALWAYS"/><Button text="Ver todas" styleClass="btn-secondary" onAction="#abrirAlertas"/>
+            </HBox>
+            <ListView fx:id="lstRequierenAtencion" prefHeight="120.0"/>
+        </VBox>
+
     </VBox>
 </ScrollPane>

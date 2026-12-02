@@ -16,6 +16,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -47,6 +48,8 @@ public class CompraController implements Initializable {
     @FXML private TableColumn<Compra, String> colHistFecha;
     @FXML private TableColumn<Compra, Number> colHistTotal;
 
+    @FXML private HBox boxLotePerecible;
+
     private final ProveedorService proveedorService = new ProveedorService();
     private final ProductoService productoService = new ProductoService();
     private final CompraService compraService = new CompraService();
@@ -65,6 +68,9 @@ public class CompraController implements Initializable {
             Producto p = cmbProducto.getValue();
             if (p != null) {
                 txtPrecioCompra.setText(String.valueOf(p.getPrecioCompra()));
+                boolean perecible = p.getTipo() == com.nexora.model.TipoProducto.PERECIBLE;
+                boxLotePerecible.setVisible(perecible);
+                boxLotePerecible.setManaged(perecible);
             }
         });
 
@@ -110,6 +116,18 @@ public class CompraController implements Initializable {
 
             double precio = Double.parseDouble(txtPrecioCompra.getText().trim());
             if (precio < 0) throw new ValidationException("El precio no puede ser negativo.");
+
+            if (producto.getTipo() == com.nexora.model.TipoProducto.PERECIBLE) {
+                if (txtCodigoLote.getText() == null || txtCodigoLote.getText().trim().isBlank()) {
+                    throw new ValidationException("Debe indicar el código del lote.");
+                }
+                if (dpFechaVencimiento.getValue() == null) {
+                    throw new ValidationException("Debe indicar la fecha de vencimiento del lote.");
+                }
+                if (dpFechaVencimiento.getValue().isBefore(java.time.LocalDate.now())) {
+                    throw new ValidationException("La fecha de vencimiento no puede estar en el pasado.");
+                }
+            }
 
             DetalleCompra detalle = new DetalleCompra(producto, cantidad, precio);
             detalle.setCodigoLote(txtCodigoLote.getText() == null ? "" : txtCodigoLote.getText().trim());

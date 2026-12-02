@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.nexora.controller.AlertaVencimientoController"
+            style="-fx-background: transparent; -fx-background-color: transparent;">
+    <VBox spacing="16.0">
+        <padding><Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/></padding>
+
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="2.0">
+                <Label text="Control de vencimientos" styleClass="view-title"/>
+                <Label text="Supervisa los productos perecibles y evita pérdidas por caducidad" styleClass="view-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarAlertas"/>
+        </HBox>
+
+        <GridPane hgap="14.0" vgap="14.0">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="25.0"/><ColumnConstraints percentWidth="25.0"/>
+                <ColumnConstraints percentWidth="25.0"/><ColumnConstraints percentWidth="25.0"/>
+            </columnConstraints>
+            <VBox fx:id="cardProximos" spacing="5.0" styleClass="card, kpi-accent-orange" GridPane.columnIndex="0" onMouseClicked="#filtrarProximos">
+                <Label text="PRÓXIMOS A VENCER" styleClass="kpi-title"/><Label fx:id="lblProximos" text="0" styleClass="kpi-value"/>
+            </VBox>
+            <VBox fx:id="cardHoy" spacing="5.0" styleClass="card, kpi-accent-orange" GridPane.columnIndex="1" onMouseClicked="#filtrarHoy">
+                <Label text="VENCEN HOY" styleClass="kpi-title"/><Label fx:id="lblHoy" text="0" styleClass="kpi-value"/>
+            </VBox>
+            <VBox fx:id="cardVencidos" spacing="5.0" styleClass="card, kpi-accent-red" GridPane.columnIndex="2" onMouseClicked="#filtrarVencidos">
+                <Label text="VENCIDOS" styleClass="kpi-title"/><Label fx:id="lblVencidos" text="0" styleClass="kpi-value"/>
+            </VBox>
+            <VBox fx:id="cardPromociones" spacing="5.0" styleClass="card, kpi-accent-blue" GridPane.columnIndex="3" onMouseClicked="#filtrarPromociones">
+                <Label text="LOTES EN PROMOCIÓN" styleClass="kpi-title"/><Label fx:id="lblPromociones" text="0" styleClass="kpi-value"/>
+            </VBox>
+        </GridPane>
+
+        <VBox spacing="12.0" styleClass="card">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar" promptText="Buscar producto, código o lote" HBox.hgrow="ALWAYS" onKeyReleased="#filtrarTabla"/>
+                <ComboBox fx:id="cmbFiltro" prefWidth="180.0" onAction="#filtrarTabla"/>
+            </HBox>
+
+            <TableView fx:id="tblAlertas" prefHeight="460.0">
+                <columns>
+                    <TableColumn fx:id="colProducto" text="Producto" prefWidth="180.0"/>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="90.0"/>
+                    <TableColumn fx:id="colLote" text="Lote" prefWidth="110.0"/>
+                    <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="80.0"/>
+                    <TableColumn fx:id="colVencimiento" text="Vencimiento" prefWidth="110.0"/>
+                    <TableColumn fx:id="colDias" text="Días" prefWidth="70.0"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="130.0"/>
+                    <TableColumn fx:id="colDescuento" text="Descuento" prefWidth="90.0"/>
+                    <TableColumn fx:id="colOriginal" text="Precio original" prefWidth="110.0"/>
+                    <TableColumn fx:id="colPromocional" text="Precio final" prefWidth="110.0"/>
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+            </TableView>
+
+            <HBox alignment="CENTER_RIGHT">
+                <Button text="Registrar retiro de vencidos" styleClass="btn-danger" onAction="#registrarMerma"/>
+            </HBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

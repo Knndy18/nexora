@@ -25,6 +25,7 @@ public class App extends Application {
             scene.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
 
             primaryStage.setTitle("NEXORA — Gestión de inventario y ventas");
+            primaryStage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/images/logo.png")));
             primaryStage.setScene(scene);
             primaryStage.setMinWidth(720);
             primaryStage.setMinHeight(620);

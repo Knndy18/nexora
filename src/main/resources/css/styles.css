@@ -1,11 +1,6 @@
 /* ========================================================
    NEXORA - Sistema de diseño claro
-   Montserrat se carga desde los recursos locales.
    ======================================================== */
-@font-face {
-    font-family: 'Montserrat';
-    src: url('../fonts/Montserrat.ttf');
-}
 
 .root {
     -fx-font-family: 'Montserrat', 'Segoe UI', sans-serif;

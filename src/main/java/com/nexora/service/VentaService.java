@@ -2,6 +2,7 @@ package com.nexora.service;
 
 import com.nexora.model.*;
 import com.nexora.observer.AlertaStockBajo;
+import com.nexora.repository.LoteProductoRepository;
 import com.nexora.repository.MovimientoStockRepository;
 import com.nexora.repository.ProductoRepository;
 import com.nexora.repository.VentaRepository;
@@ -99,6 +100,41 @@ public class VentaService {
             }
         }
 
+        VencimientoService vencimientoService = new VencimientoService();
+        LoteProductoRepository loteRepository = new LoteProductoRepository();
+        for (DetalleVenta det : venta.getDetalles()) {
+            if (!(det.getProducto() instanceof ProductoPerecible)) continue;
+
+            int pendiente = det.getCantidad();
+            double subtotalAsignado = 0.0;
+            java.util.List<LoteAsignadoVenta> asignaciones = new java.util.ArrayList<>();
+
+            for (LoteProducto lote : loteRepository.listarFefo(det.getProducto().getId())) {
+                if (pendiente <= 0) break;
+                if (lote.getFechaVencimiento() == null) continue;
+                if (lote.getFechaVencimiento().isBefore(java.time.LocalDate.now())) continue;
+
+                int cantidad = Math.min(pendiente, lote.getCantidadDisponible());
+                if (cantidad <= 0) continue;
+
+                VencimientoService.ResultadoVencimiento resultado = vencimientoService.calcular(lote, det.getProducto().getPrecioVenta());
+                double subtotalLote = Math.round(resultado.precioFinal() * cantidad * 100.0) / 100.0;
+                asignaciones.add(new LoteAsignadoVenta(lote.getId(), lote.getCodigoLote(), cantidad,
+                        resultado.precioFinal(), resultado.porcentajeDescuento(), subtotalLote));
+                subtotalAsignado += subtotalLote;
+                pendiente -= cantidad;
+            }
+
+            if (pendiente > 0) throw new StockInsuficienteException(det.getProducto().getCodigo(), det.getProducto().getStock(), det.getCantidad());
+
+            det.setLotesAsignados(asignaciones);
+            if (!asignaciones.isEmpty()) {
+                det.setIdLote(asignaciones.get(0).idLote());
+                det.setPrecioUnitario(Math.round((subtotalAsignado / det.getCantidad()) * 100.0) / 100.0);
+                det.recalcularSubtotal();
+            }
+        }
+
         // Cálculo de montos finales
         calcularTotales(venta);
         venta.setFecha(LocalDateTime.now());
@@ -135,6 +171,23 @@ public class VentaService {
                 mov.setFecha(venta.getFecha());
                 mov.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
                 movimientoRepository.guardarMovimiento(mov, conn);
+
+                // Consumir lotes asignados para productos perecibles (FEFO)
+                if (prod instanceof ProductoPerecible && !det.getLotesAsignados().isEmpty()) {
+                    for (LoteAsignadoVenta asignacion : det.getLotesAsignados()) {
+                        LoteProducto lote = loteRepository.listarPorId(asignacion.idLote());
+                        if (lote == null) throw new ValidationException("No existe el lote seleccionado.");
+                        if (lote.getFechaVencimiento() != null
+                                && lote.getFechaVencimiento().isBefore(java.time.LocalDate.now())) {
+                            throw new ValidationException("No puede venderse un lote vencido.");
+                        }
+                        if (asignacion.cantidad() > lote.getCantidadDisponible()) {
+                            throw new StockInsuficienteException(prod.getCodigo(), lote.getCantidadDisponible(), asignacion.cantidad());
+                        }
+                        loteRepository.actualizarCantidad(asignacion.idLote(),
+                                lote.getCantidadDisponible() - asignacion.cantidad(), conn);
+                    }
+                }
             }
 
             // Confirmar transacción

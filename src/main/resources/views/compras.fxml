@@ -60,7 +60,7 @@
             </HBox>
 
             <!-- Campos adicionales para lote e ingreso/vencimiento -->
-            <HBox spacing="10.0">
+            <HBox fx:id="boxLotePerecible" spacing="10.0">
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                     <Label text="Código de lote:"/>
                     <TextField fx:id="txtCodigoLote" promptText="Ej: LOTE-2026-001"/>

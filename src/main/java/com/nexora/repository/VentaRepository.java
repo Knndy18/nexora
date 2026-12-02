@@ -1,6 +1,7 @@
 package com.nexora.repository;
 
 import com.nexora.model.DetalleVenta;
+import com.nexora.model.LoteAsignadoVenta;
 import com.nexora.model.Producto;
 import com.nexora.model.Venta;
 import com.nexora.util.DatabaseConnection;
@@ -61,6 +62,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
                     if (rs.next()) {
                         d.setId(rs.getInt(1));
                         d.setIdVenta(venta.getId());
+                        guardarAsignacionesLote(d, conn);
                     }
                 }
             }
@@ -123,7 +125,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
     }
 
     public void cargarDetalles(Venta venta, Connection conn) throws SQLException {
-        String sql = "SELECT dv.id, dv.id_venta, dv.id_producto, dv.cantidad, dv.precio_unitario, dv.subtotal " +
+        String sql = "SELECT dv.id, dv.id_venta, dv.id_producto, dv.cantidad, dv.precio_unitario, dv.subtotal, dv.id_lote " +
                 "FROM detalle_venta dv WHERE dv.id_venta = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, venta.getId());
@@ -171,5 +173,18 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
         double descuento = rs.getDouble("descuento");
         double total = rs.getDouble("total");
         return new Venta(id, fecha, subtotal, descuento, total);
+    }
+
+    private void guardarAsignacionesLote(DetalleVenta detalle, Connection conn) throws SQLException {
+        if (detalle.getLotesAsignados() == null || detalle.getLotesAsignados().isEmpty()) return;
+        String sql = "INSERT INTO detalle_venta_lote(id_detalle_venta,id_lote,cantidad,precio_unitario,porcentaje_descuento,subtotal) VALUES(?,?,?,?,?,?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (LoteAsignadoVenta asignacion : detalle.getLotesAsignados()) {
+                ps.setInt(1, detalle.getId()); ps.setInt(2, asignacion.idLote()); ps.setInt(3, asignacion.cantidad());
+                ps.setDouble(4, asignacion.precioUnitario()); ps.setDouble(5, asignacion.porcentajeDescuento());
+                ps.setDouble(6, asignacion.subtotal()); ps.addBatch();
+            }
+            ps.executeBatch();
+        }
     }
 }

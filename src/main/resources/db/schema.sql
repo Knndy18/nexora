@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS lote_producto (
     fecha_ingreso TEXT NOT NULL,
     fecha_vencimiento TEXT,
     cantidad_disponible INTEGER NOT NULL DEFAULT 0 CHECK (cantidad_disponible >= 0),
+    cantidad_inicial INTEGER NOT NULL DEFAULT 0 CHECK (cantidad_inicial >= 0),
+    costo_unitario REAL NOT NULL DEFAULT 0 CHECK (costo_unitario >= 0),
     estado TEXT NOT NULL DEFAULT 'VIGENTE' CHECK (estado IN ('VIGENTE', 'PROXIMO_A_VENCER', 'VENCIDO')),
     UNIQUE(id_producto, codigo_lote)
 );
@@ -129,6 +131,16 @@ CREATE TABLE IF NOT EXISTS auditoria (
     entidad_id INTEGER,
     detalle TEXT,
     fecha TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS detalle_venta_lote (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_detalle_venta INTEGER NOT NULL REFERENCES detalle_venta(id) ON DELETE CASCADE,
+    id_lote INTEGER NOT NULL REFERENCES lote_producto(id),
+    cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+    precio_unitario REAL NOT NULL,
+    porcentaje_descuento REAL NOT NULL DEFAULT 0,
+    subtotal REAL NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_producto_codigo ON producto(codigo);

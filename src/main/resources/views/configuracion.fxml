@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.nexora.controller.ConfiguracionVencimientoController">
+    <padding><Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/></padding>
+
+    <VBox spacing="2.0">
+        <Label text="Configuración de vencimientos" styleClass="view-title"/>
+        <Label text="Reglas automáticas de promociones por caducidad" styleClass="view-subtitle"/>
+    </VBox>
+
+    <VBox spacing="12.0" styleClass="card">
+        <TableView fx:id="tblReglas" prefHeight="360.0">
+            <columns>
+                <TableColumn fx:id="colDias" text="Días de anticipación" prefWidth="180.0"/>
+                <TableColumn fx:id="colPorcentaje" text="Porcentaje" prefWidth="140.0"/>
+                <TableColumn fx:id="colActiva" text="Estado" prefWidth="120.0"/>
+            </columns>
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+        </TableView>
+
+        <HBox spacing="10.0" alignment="CENTER_RIGHT">
+            <Label text="Días:"/><Spinner fx:id="spnDias" prefWidth="100.0" editable="true"/>
+            <Label text="Porcentaje:"/><TextField fx:id="txtPorcentaje" prefWidth="100.0" promptText="20"/>
+            <CheckBox fx:id="chkActiva" text="Activa" selected="true"/>
+            <Button text="Guardar regla" styleClass="btn-primary" onAction="#guardarRegla"/>
+        </HBox>
+    </VBox>
+</VBox>
