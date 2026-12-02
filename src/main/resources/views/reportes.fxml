@@ -29,7 +29,7 @@
             <Label text="Hasta:"/>
             <DatePicker fx:id="dpFin" prefWidth="140.0"/>
 
-            <Button fx:id="btnGenerar" text="⚡ Generar Reporte en Segundo Plano" styleClass="btn-primary" onAction="#generarReporteAsincrono"/>
+            <Button fx:id="btnGenerar" text="Generar reporte" styleClass="btn-primary" onAction="#generarReporteAsincrono"/>
 
             <ProgressIndicator fx:id="progresoCarga" prefWidth="24.0" prefHeight="24.0" visible="false"/>
             <Label fx:id="lblEstado" text="Listo para procesar." style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
@@ -74,7 +74,7 @@
 
             <!-- Top Productos -->
             <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="0" prefHeight="320.0">
-                <Label text="🏆 Top Productos Más Vendidos" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+                <Label text="Productos más vendidos" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
                 <TableView fx:id="tblTopProductos" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colTopCodigo" text="Código" prefWidth="80.0"/>
@@ -90,7 +90,7 @@
 
             <!-- Ventas del Periodo -->
             <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="1" prefHeight="320.0">
-                <Label text="🧾 Ventas Realizadas en el Periodo" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+                <Label text="Ventas realizadas" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
                 <TableView fx:id="tblVentasPeriodo" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colVentaId" text="Venta #" prefWidth="70.0"/>

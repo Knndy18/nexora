@@ -70,6 +70,11 @@ public class ReporteService {
         private double totalVentasMes;
         private int totalProductosActivos;
         private int alertasStockBajo;
+        private int productosAgotados;
+        private int productosProximosVencer;
+        private int productosVencidos;
+        private double valorInventario;
+        private int ventasHoyCantidad;
         private List<Producto> productosCriticos;
         private List<VentaDiaDTO> ventasDias;
 
@@ -85,6 +90,21 @@ public class ReporteService {
 
         public int getAlertasStockBajo() { return alertasStockBajo; }
         public void setAlertasStockBajo(int alertasStockBajo) { this.alertasStockBajo = alertasStockBajo; }
+
+        public int getProductosAgotados() { return productosAgotados; }
+        public void setProductosAgotados(int productosAgotados) { this.productosAgotados = productosAgotados; }
+
+        public int getProductosProximosVencer() { return productosProximosVencer; }
+        public void setProductosProximosVencer(int productosProximosVencer) { this.productosProximosVencer = productosProximosVencer; }
+
+        public int getProductosVencidos() { return productosVencidos; }
+        public void setProductosVencidos(int productosVencidos) { this.productosVencidos = productosVencidos; }
+
+        public double getValorInventario() { return valorInventario; }
+        public void setValorInventario(double valorInventario) { this.valorInventario = valorInventario; }
+
+        public int getVentasHoyCantidad() { return ventasHoyCantidad; }
+        public void setVentasHoyCantidad(int ventasHoyCantidad) { this.ventasHoyCantidad = ventasHoyCantidad; }
 
         public List<Producto> getProductosCriticos() { return productosCriticos; }
         public void setProductosCriticos(List<Producto> productosCriticos) { this.productosCriticos = productosCriticos; }
@@ -166,6 +186,32 @@ public class ReporteService {
             List<Producto> bajoStock = productoRepository.listarBajoStock();
             dto.setAlertasStockBajo(bajoStock.size());
             dto.setProductosCriticos(bajoStock);
+
+            // Nuevas métricas
+            int totalAgotados = 0;
+            int totalProximosVencer = 0;
+            int totalVencidos = 0;
+            double valorInventario = 0.0;
+
+            for (Producto p : productosActivos) {
+                if (p.getStock() == 0) totalAgotados++;
+                if (p.getStock() > 0 && p.getStock() <= 5) totalProximosVencer++;
+                valorInventario += p.getStock() * p.getPrecioCompra();
+            }
+
+            dto.setProductosAgotados(totalAgotados);
+            dto.setProductosProximosVencer(totalProximosVencer);
+            dto.setProductosVencidos(totalVencidos);
+            dto.setValorInventario(Math.round(valorInventario * 100.0) / 100.0);
+
+            // Ventas realizadas hoy (cantidad)
+            String sqlVentasHoy = "SELECT COUNT(*) FROM venta WHERE fecha LIKE ?";
+            try (PreparedStatement ps = conn.prepareStatement(sqlVentasHoy)) {
+                ps.setString(1, hoyStr + "%");
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) dto.setVentasHoyCantidad(rs.getInt(1));
+                }
+            }
 
         } catch (Exception e) {
             System.err.println("Error al calcular resumen de dashboard: " + e.getMessage());

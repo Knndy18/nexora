@@ -30,13 +30,14 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
      * Guarda la venta y sus líneas de detalle utilizando la conexión de la transacción activa.
      */
     public Venta guardarVentaConDetalles(Venta venta, Connection conn) throws SQLException {
-        String sqlVenta = "INSERT INTO venta (fecha, subtotal, descuento, total) VALUES (?, ?, ?, ?)";
+        String sqlVenta = "INSERT INTO venta (fecha, subtotal, descuento, total, id_usuario) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS)) {
             String fechaStr = venta.getFecha() != null ? venta.getFecha().format(FORMATTER) : LocalDateTime.now().format(FORMATTER);
             ps.setString(1, fechaStr);
             ps.setDouble(2, venta.getSubtotal());
             ps.setDouble(3, venta.getDescuento());
             ps.setDouble(4, venta.getTotal());
+            if (venta.getIdUsuario() != null) ps.setInt(5, venta.getIdUsuario()); else ps.setNull(5, java.sql.Types.INTEGER);
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -46,7 +47,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
             }
         }
 
-        String sqlDetalle = "INSERT INTO detalle_venta (id_venta, id_producto, cantidad, precio_unitario, subtotal) VALUES (?, ?, ?, ?, ?)";
+        String sqlDetalle = "INSERT INTO detalle_venta (id_venta, id_producto, cantidad, precio_unitario, subtotal, id_lote) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sqlDetalle, Statement.RETURN_GENERATED_KEYS)) {
             for (DetalleVenta d : venta.getDetalles()) {
                 ps.setInt(1, venta.getId());
@@ -54,6 +55,7 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
                 ps.setInt(3, d.getCantidad());
                 ps.setDouble(4, d.getPrecioUnitario());
                 ps.setDouble(5, d.getSubtotal());
+                if (d.getIdLote() != null) ps.setInt(6, d.getIdLote()); else ps.setNull(6, java.sql.Types.INTEGER);
                 ps.executeUpdate();
                 try (ResultSet rs = ps.getGeneratedKeys()) {
                     if (rs.next()) {
@@ -135,7 +137,8 @@ public class VentaRepository implements Repositorio<Venta, Integer> {
                             prod,
                             rs.getInt("cantidad"),
                             rs.getDouble("precio_unitario"),
-                            rs.getDouble("subtotal")
+                            rs.getDouble("subtotal"),
+                            rs.getObject("id_lote") != null ? rs.getInt("id_lote") : null
                     );
                     venta.agregarDetalle(det);
                 }

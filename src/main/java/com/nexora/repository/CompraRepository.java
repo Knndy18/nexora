@@ -29,13 +29,14 @@ public class CompraRepository implements Repositorio<Compra, Integer> {
     }
 
     public Compra guardarCompraConDetalles(Compra compra, Connection conn) throws SQLException {
-        String sqlCompra = "INSERT INTO compra (id_proveedor, fecha, total, comprobante) VALUES (?, ?, ?, ?)";
+        String sqlCompra = "INSERT INTO compra (id_proveedor, fecha, total, comprobante, id_usuario) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sqlCompra, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, compra.getProveedor().getId());
             String fechaStr = compra.getFecha() != null ? compra.getFecha().format(FORMATTER) : LocalDateTime.now().format(FORMATTER);
             ps.setString(2, fechaStr);
             ps.setDouble(3, compra.getTotal());
             ps.setString(4, compra.getComprobante());
+            if (compra.getIdUsuario() != null) ps.setInt(5, compra.getIdUsuario()); else ps.setNull(5, java.sql.Types.INTEGER);
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {

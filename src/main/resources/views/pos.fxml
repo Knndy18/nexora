@@ -28,11 +28,11 @@
 
         <!-- PANEL IZQUIERDO: Búsqueda y Selección de Productos -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <Label text="📦 Catálogo de Productos Disponibles" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #334155;"/>
+            <Label text="Catálogo disponible" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #334155;"/>
 
             <!-- Filtros de búsqueda -->
             <HBox spacing="10.0" alignment="CENTER_LEFT">
-                <TextField fx:id="txtBuscarProducto" promptText="🔍 Buscar por nombre o código..." HBox.hgrow="ALWAYS" onKeyReleased="#filtrarProductos"/>
+                <TextField fx:id="txtBuscarProducto" promptText="Buscar por nombre o código" HBox.hgrow="ALWAYS" onKeyReleased="#filtrarProductos"/>
                 <ComboBox fx:id="cmbFiltroCategoria" promptText="Todas las Categorías" prefWidth="180.0" onAction="#filtrarProductos"/>
             </HBox>
 
@@ -53,14 +53,14 @@
             <HBox alignment="CENTER_RIGHT" spacing="10.0">
                 <Label text="Cantidad a agregar:"/>
                 <Spinner fx:id="spnCantidadAgregar" prefWidth="80.0" editable="true"/>
-                <Button text="➕ Agregar al Carrito" styleClass="btn-primary" onAction="#agregarAlCarrito"/>
+                <Button text="Agregar al carrito" styleClass="btn-primary" onAction="#agregarAlCarrito"/>
             </HBox>
         </VBox>
 
         <!-- PANEL DERECHO: Carrito de Compras, Estrategia de Descuento y Cobro -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="1">
             <HBox alignment="CENTER_LEFT">
-                <Label text="🛒 Carrito de Venta" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #334155;"/>
+                <Label text="Carrito de venta" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #334155;"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Limpiar Carrito" styleClass="btn-secondary" onAction="#limpiarCarrito"/>
             </HBox>
@@ -79,14 +79,14 @@
             </TableView>
 
             <HBox alignment="CENTER_RIGHT">
-                <Button text="❌ Quitar Ítem Seleccionado" styleClass="btn-danger" onAction="#quitarDelCarrito"/>
+                <Button text="Quitar ítem seleccionado" styleClass="btn-danger" onAction="#quitarDelCarrito"/>
             </HBox>
 
             <Separator/>
 
             <!-- Selector de Patrón Strategy para Descuentos -->
             <VBox spacing="6.0" style="-fx-background-color: #f1f5f9; -fx-padding: 10px; -fx-background-radius: 8px;">
-                <Label text="🎯 Estrategia de Descuento (Patrón Strategy):" style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 11px;"/>
+                <Label text="Descuento de la venta" style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 11px;"/>
                 <ComboBox fx:id="cmbEstrategiaDescuento" maxWidth="Infinity" onAction="#cambiarEstrategiaDescuento"/>
             </VBox>
 
@@ -110,7 +110,7 @@
                 </HBox>
             </VBox>
 
-            <Button text="💳  REGISTRAR VENTA Y COBRAR" maxWidth="Infinity" prefHeight="42.0"
+            <Button text="Registrar venta y cobrar" maxWidth="Infinity" prefHeight="42.0"
                     styleClass="btn-success" style="-fx-font-size: 14px;" onAction="#procesarCobro"/>
         </VBox>
     </GridPane>

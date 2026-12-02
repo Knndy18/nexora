@@ -10,6 +10,7 @@ public class Venta {
     private double subtotal;
     private double descuento;
     private double total;
+    private Integer idUsuario;
     private final List<DetalleVenta> detalles = new ArrayList<>();
 
     public Venta() {
@@ -57,6 +58,9 @@ public class Venta {
 
     public double getTotal() { return total; }
     public void setTotal(double total) { this.total = total; }
+
+    public Integer getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
 
     public List<DetalleVenta> getDetalles() { return detalles; }
 }

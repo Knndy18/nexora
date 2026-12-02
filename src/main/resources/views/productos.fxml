@@ -14,11 +14,11 @@
     <!-- Encabezado -->
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <VBox spacing="2.0">
-            <Label text="Catálogo de Productos" styleClass="view-title"/>
+            <Label text="Productos" styleClass="view-title"/>
             <Label text="Mantenimiento integral (CRUD) de productos unitarios y perecibles" styleClass="view-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="➕ Nuevo Producto" styleClass="btn-primary" onAction="#limpiarFormulario"/>
+        <Button text="Nuevo producto" styleClass="btn-primary" onAction="#limpiarFormulario"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
@@ -30,9 +30,9 @@
         <!-- PANEL IZQUIERDO: Tabla de Productos y Filtros -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
             <HBox spacing="10.0" alignment="CENTER_LEFT">
-                <TextField fx:id="txtBuscar" promptText="🔍 Filtrar por nombre o código..." HBox.hgrow="ALWAYS" onKeyReleased="#filtrar"/>
+                <TextField fx:id="txtBuscar" promptText="Buscar por nombre o código" HBox.hgrow="ALWAYS" onKeyReleased="#filtrar"/>
                 <ComboBox fx:id="cmbFiltroCat" promptText="Todas las categorías" prefWidth="180.0" onAction="#filtrar"/>
-                <Button text="🔄" styleClass="btn-secondary" onAction="#cargarProductos"/>
+                <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarProductos"/>
             </HBox>
 
             <TableView fx:id="tblProductos" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarProductoTabla">
@@ -54,7 +54,7 @@
             </TableView>
 
             <HBox alignment="CENTER_LEFT" spacing="8.0">
-                <Label text="* Los productos marcados con stock &lt;= mínimo activan alertas del patrón Observer."
+                <Label text="Los productos con stock igual o inferior al mínimo aparecen como críticos."
                        style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
             </HBox>
         </VBox>
@@ -80,7 +80,7 @@
             </VBox>
 
             <VBox spacing="4.0">
-                <Label text="Tipo de Producto (Herencia/Polimorfismo):*"/>
+                <Label text="Tipo de producto:*"/>
                 <ComboBox fx:id="cmbTipoForm" maxWidth="Infinity" onAction="#cambiarTipoProductoForm"/>
             </VBox>
 

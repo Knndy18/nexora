@@ -17,7 +17,7 @@
             <Label text="Gestión de empresas proveedoras y datos de contacto comercial" styleClass="view-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="➕ Nuevo Proveedor" styleClass="btn-primary" onAction="#limpiarFormulario"/>
+        <Button text="Nuevo proveedor" styleClass="btn-primary" onAction="#limpiarFormulario"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">

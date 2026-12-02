@@ -28,6 +28,9 @@ public class CompraController implements Initializable {
     @FXML private ComboBox<Producto> cmbProducto;
     @FXML private TextField txtCantidad;
     @FXML private TextField txtPrecioCompra;
+    @FXML private TextField txtCodigoLote;
+    @FXML private DatePicker dpFechaIngreso;
+    @FXML private DatePicker dpFechaVencimiento;
 
     @FXML private TableView<DetalleCompra> tblItemsCompra;
     @FXML private TableColumn<DetalleCompra, String> colItemProducto;
@@ -64,6 +67,8 @@ public class CompraController implements Initializable {
                 txtPrecioCompra.setText(String.valueOf(p.getPrecioCompra()));
             }
         });
+
+        dpFechaIngreso.setValue(java.time.LocalDate.now());
     }
 
     private void configurarTablas() {
@@ -107,6 +112,9 @@ public class CompraController implements Initializable {
             if (precio < 0) throw new ValidationException("El precio no puede ser negativo.");
 
             DetalleCompra detalle = new DetalleCompra(producto, cantidad, precio);
+            detalle.setCodigoLote(txtCodigoLote.getText() == null ? "" : txtCodigoLote.getText().trim());
+            detalle.setFechaIngreso(dpFechaIngreso.getValue());
+            detalle.setFechaVencimiento(dpFechaVencimiento.getValue());
             listaItems.add(detalle);
 
             recalcularTotal();

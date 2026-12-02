@@ -11,6 +11,7 @@ public class Compra {
     private double total;
     private String comprobante;
     private final List<DetalleCompra> detalles = new ArrayList<>();
+    private Integer idUsuario;
 
     public Compra() {
         this.fecha = LocalDateTime.now();
@@ -55,4 +56,7 @@ public class Compra {
     public void setComprobante(String comprobante) { this.comprobante = comprobante; }
 
     public List<DetalleCompra> getDetalles() { return detalles; }
+
+    public Integer getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
 }

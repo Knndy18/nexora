@@ -27,7 +27,7 @@ public class MovimientoStockRepository implements Repositorio<MovimientoStock, I
     }
 
     public MovimientoStock guardarMovimiento(MovimientoStock mov, Connection conn) throws SQLException {
-        String sql = "INSERT INTO movimiento_stock (id_producto, tipo, cantidad, fecha, motivo) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO movimiento_stock (id_producto, tipo, cantidad, fecha, motivo, id_usuario) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, mov.getProducto().getId());
             ps.setString(2, mov.getTipo().name());
@@ -35,6 +35,7 @@ public class MovimientoStockRepository implements Repositorio<MovimientoStock, I
             String fechaStr = mov.getFecha() != null ? mov.getFecha().format(FORMATTER) : LocalDateTime.now().format(FORMATTER);
             ps.setString(4, fechaStr);
             ps.setString(5, mov.getMotivo());
+            if (mov.getIdUsuario() != null) ps.setInt(6, mov.getIdUsuario()); else ps.setNull(6, java.sql.Types.INTEGER);
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -47,7 +48,7 @@ public class MovimientoStockRepository implements Repositorio<MovimientoStock, I
 
     @Override
     public Optional<MovimientoStock> buscarPorId(Integer id) {
-        String sql = "SELECT id, id_producto, tipo, cantidad, fecha, motivo FROM movimiento_stock WHERE id = ?";
+        String sql = "SELECT id, id_producto, tipo, cantidad, fecha, motivo, id_usuario FROM movimiento_stock WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -69,7 +70,7 @@ public class MovimientoStockRepository implements Repositorio<MovimientoStock, I
 
     public List<MovimientoStock> listarRecientes(int limite) {
         List<MovimientoStock> lista = new ArrayList<>();
-        String sql = "SELECT id, id_producto, tipo, cantidad, fecha, motivo FROM movimiento_stock ORDER BY id DESC LIMIT ?";
+        String sql = "SELECT id, id_producto, tipo, cantidad, fecha, motivo, id_usuario FROM movimiento_stock ORDER BY id DESC LIMIT ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, limite);
@@ -86,7 +87,7 @@ public class MovimientoStockRepository implements Repositorio<MovimientoStock, I
 
     public List<MovimientoStock> listarPorProducto(int idProducto) {
         List<MovimientoStock> lista = new ArrayList<>();
-        String sql = "SELECT id, id_producto, tipo, cantidad, fecha, motivo FROM movimiento_stock WHERE id_producto = ? ORDER BY id DESC";
+        String sql = "SELECT id, id_producto, tipo, cantidad, fecha, motivo, id_usuario FROM movimiento_stock WHERE id_producto = ? ORDER BY id DESC";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, idProducto);
@@ -120,6 +121,7 @@ public class MovimientoStockRepository implements Repositorio<MovimientoStock, I
         String fechaStr = rs.getString("fecha");
         LocalDateTime fecha = LocalDateTime.parse(fechaStr, FORMATTER);
         String motivo = rs.getString("motivo");
-        return new MovimientoStock(id, producto, tipo, cantidad, fecha, motivo);
+        Integer idUsuario = rs.getObject("id_usuario") != null ? rs.getInt("id_usuario") : null;
+        return new MovimientoStock(id, producto, tipo, cantidad, fecha, motivo, idUsuario);
     }
 }

@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -10,42 +11,54 @@
 
     <!-- BARRA LATERAL (SIDEBAR) -->
     <left>
-        <VBox spacing="10.0" styleClass="sidebar" prefWidth="240.0">
+        <VBox spacing="10.0" styleClass="sidebar" prefWidth="230.0">
             <padding>
-                <Insets top="20.0" right="12.0" bottom="20.0" left="12.0"/>
+                <Insets top="24.0" right="12.0" bottom="18.0" left="12.0"/>
             </padding>
 
-            <!-- Logo y Encabezado -->
-            <VBox spacing="2.0" alignment="CENTER">
-                <Label text="⚡ NEXORA" styleClass="brand-label"/>
-                <Label text="Gestión de Inventario &amp; Ventas" styleClass="brand-sublabel"/>
-                <Separator opacity="0.2">
-                    <VBox.margin>
-                        <Insets top="15.0" bottom="15.0"/>
-                    </VBox.margin>
-                </Separator>
+            <VBox spacing="3.0" alignment="CENTER_LEFT">
+                <VBox.margin><Insets left="10.0" bottom="18.0"/></VBox.margin>
+                <Label text="NEXORA" styleClass="brand-label"/>
+                <Label text="Gestión comercial" styleClass="brand-sublabel"/>
             </VBox>
 
-            <!-- Menú de Navegación -->
-            <VBox spacing="6.0" VBox.vgrow="ALWAYS">
-                <Button fx:id="btnDashboard" text="📊  Dashboard" maxWidth="Infinity" styleClass="nav-button, nav-button-active" onAction="#mostrarDashboard"/>
-                <Button fx:id="btnPos" text="🛒  Punto de Venta (POS)" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarPOS"/>
-                <Button fx:id="btnProductos" text="📦  Catálogo de Productos" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarProductos"/>
-                <Button fx:id="btnCategorias" text="🏷️  Categorías" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarCategorias"/>
-                <Button fx:id="btnCompras" text="📥  Compras a Proveedor" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarCompras"/>
-                <Button fx:id="btnProveedores" text="🏢  Proveedores" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarProveedores"/>
-                <Button fx:id="btnInventario" text="📋  Movimientos (Kardex)" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarInventario"/>
-                <Button fx:id="btnReportes" text="📈  Reportes y Utilidad" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarReportes"/>
+            <VBox spacing="6.0" alignment="CENTER">
+                <VBox.margin><Insets left="4.0" right="4.0" bottom="18.0"/></VBox.margin>
+                <ImageView fitWidth="190.0" fitHeight="72.0" preserveRatio="true" smooth="true">
+                    <image><Image url="@../images/logo.png"/></image>
+                </ImageView>
             </VBox>
 
-            <!-- Footer / Info de Versión -->
-            <VBox spacing="4.0" alignment="CENTER">
-                <Separator opacity="0.2"/>
-                <Label text="UNSA - Tecnología de Objetos" style="-fx-text-fill: #64748b; -fx-font-size: 10px;"/>
-                <Label text="v1.0.0 • SQLite JDBC Local" style="-fx-text-fill: #475569; -fx-font-size: 10px;"/>
+            <VBox spacing="5.0" VBox.vgrow="ALWAYS">
+                <Button fx:id="btnDashboard" text="Resumen" maxWidth="Infinity" styleClass="nav-button, nav-button-active" onAction="#mostrarDashboard"/>
+                <Button fx:id="btnPos" text="Punto de venta" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarPOS"/>
+                <Button fx:id="btnProductos" text="Productos" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarProductos"/>
+                <Button fx:id="btnCategorias" text="Categorías" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarCategorias"/>
+                <Button fx:id="btnCompras" text="Compras" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarCompras"/>
+                <Button fx:id="btnProveedores" text="Proveedores" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarProveedores"/>
+                <Button fx:id="btnInventario" text="Inventario" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarInventario"/>
+                <Button fx:id="btnReportes" text="Reportes" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarReportes"/>
+                <Button fx:id="btnUsuarios" text="Usuarios" maxWidth="Infinity" styleClass="nav-button" onAction="#mostrarUsuarios"/>
+            </VBox>
+
+            <VBox spacing="3.0" alignment="CENTER_LEFT">
+                <VBox.margin><Insets left="10.0"/></VBox.margin>
+                <Label text="NEXORA" style="-fx-text-fill: #86868B; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                <Label text="Versión 1.0" style="-fx-text-fill: #9CA3AF; -fx-font-size: 10px;"/>
             </VBox>
         </VBox>
     </left>
+
+    <!-- ENCABEZADO SUPERIOR -->
+    <top>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0" prefHeight="58.0" style="-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E5E7EB transparent;">
+            <padding><Insets top="8.0" right="18.0" bottom="8.0" left="18.0"/></padding>
+            <Label fx:id="lblUsuario" style="-fx-font-weight: 700; -fx-text-fill: #1D1D1F;"/>
+            <Label fx:id="lblRol" styleClass="badge-neutral"/>
+            <Button text="Cambiar contraseña" styleClass="btn-secondary" onAction="#cambiarPassword"/>
+            <Button text="Cerrar sesión" styleClass="btn-danger" onAction="#cerrarSesion"/>
+        </HBox>
+    </top>
 
     <!-- CONTENEDOR CENTRAL DINÁMICO -->
     <center>

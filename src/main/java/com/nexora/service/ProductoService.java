@@ -20,6 +20,7 @@ public class ProductoService {
     }
 
     public Producto registrarProducto(Producto producto) {
+        exigirAdministrador();
         validarProducto(producto);
 
         // Verificar código único
@@ -31,6 +32,7 @@ public class ProductoService {
     }
 
     public void actualizarProducto(Producto producto) {
+        exigirAdministrador();
         if (producto.getId() == null) {
             throw new ValidationException("El ID del producto es requerido para actualizar.");
         }
@@ -45,6 +47,7 @@ public class ProductoService {
     }
 
     public void desactivarProducto(int id) {
+        exigirAdministrador();
         productoRepository.eliminar(id);
     }
 
@@ -92,6 +95,12 @@ public class ProductoService {
         }
         if (producto.getStockMinimo() < 0) {
             throw new ValidationException("El stock mínimo no puede ser negativo.");
+        }
+    }
+
+    private void exigirAdministrador() {
+        if (!com.nexora.auth.SesionActual.esAdministrador()) {
+            throw new SecurityException("Se requieren permisos de administrador.");
         }
     }
 }

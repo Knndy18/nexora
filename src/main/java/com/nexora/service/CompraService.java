@@ -48,6 +48,14 @@ public class CompraService {
             conn = DatabaseConnection.getConnection();
             conn.setAutoCommit(false); // Iniciar transacción
 
+            // Verificar si el usuario tiene permisos de administrador
+            if (!com.nexora.auth.SesionActual.esAdministrador()) {
+                throw new SecurityException("Solo un administrador puede registrar compras.");
+            }
+
+            // Asocia la compra al administrador autenticado
+            compra.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
+
             // 1. Guardar cabecera y detalles de compra
             compraRepository.guardarCompraConDetalles(compra, conn);
 
@@ -70,7 +78,18 @@ public class CompraService {
 
                 MovimientoStock mov = new MovimientoStock(prod, TipoMovimiento.ENTRADA, det.getCantidad(), motivo);
                 mov.setFecha(compra.getFecha());
+                mov.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
                 movimientoRepository.guardarMovimiento(mov, conn);
+
+                if (det.getCodigoLote() != null && !det.getCodigoLote().isBlank()
+                        && det.getProducto().getTipo() == TipoProducto.PERECIBLE) {
+                    com.nexora.model.LoteProducto lote = new com.nexora.model.LoteProducto(
+                            null, det.getProducto().getId(), det.getCodigoLote(),
+                            det.getFechaIngreso() != null ? det.getFechaIngreso() : compra.getFecha().toLocalDate(),
+                            det.getFechaVencimiento(), det.getCantidad(), "VIGENTE");
+                    lote.actualizarEstado();
+                    new com.nexora.repository.LoteProductoRepository().guardar(lote, conn);
+                }
             }
 
             conn.commit();

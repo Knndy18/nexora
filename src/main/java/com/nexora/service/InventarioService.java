@@ -40,6 +40,9 @@ public class InventarioService {
         if (motivo == null || motivo.trim().isEmpty()) {
             throw new ValidationException("Debe especificar un motivo para el ajuste de inventario.");
         }
+        if (!com.nexora.auth.SesionActual.esAdministrador()) {
+            throw new SecurityException("Solo un administrador puede ajustar el inventario.");
+        }
 
         Connection conn = null;
         try {
@@ -70,6 +73,7 @@ public class InventarioService {
                             (diferencia > 0 ? "+" : "-"), Math.abs(diferencia), motivo)
             );
             mov.setFecha(LocalDateTime.now());
+            mov.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
             movimientoRepository.guardarMovimiento(mov, conn);
 
             conn.commit();

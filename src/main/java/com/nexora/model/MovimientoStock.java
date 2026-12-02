@@ -9,22 +9,28 @@ public class MovimientoStock {
     private int cantidad;
     private LocalDateTime fecha;
     private String motivo;
+    private Integer idUsuario;
 
     public MovimientoStock() {
         this.fecha = LocalDateTime.now();
     }
 
-    public MovimientoStock(Integer id, Producto producto, TipoMovimiento tipo, int cantidad, LocalDateTime fecha, String motivo) {
+    public MovimientoStock(Integer id, Producto producto, TipoMovimiento tipo, int cantidad, LocalDateTime fecha, String motivo, Integer idUsuario) {
         this.id = id;
         this.producto = producto;
         this.tipo = tipo;
         this.cantidad = cantidad;
         this.fecha = fecha;
         this.motivo = motivo;
+        this.idUsuario = idUsuario;
+    }
+
+    public MovimientoStock(Producto producto, TipoMovimiento tipo, int cantidad, String motivo, Integer idUsuario) {
+        this(null, producto, tipo, cantidad, LocalDateTime.now(), motivo, idUsuario);
     }
 
     public MovimientoStock(Producto producto, TipoMovimiento tipo, int cantidad, String motivo) {
-        this(null, producto, tipo, cantidad, LocalDateTime.now(), motivo);
+        this(null, producto, tipo, cantidad, LocalDateTime.now(), motivo, null);
     }
 
     public Integer getId() { return id; }
@@ -44,4 +50,7 @@ public class MovimientoStock {
 
     public String getMotivo() { return motivo; }
     public void setMotivo(String motivo) { this.motivo = motivo; }
+
+    public Integer getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
 }

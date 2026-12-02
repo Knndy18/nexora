@@ -26,7 +26,7 @@
 
         <!-- PANEL IZQUIERDO: Formulario de Nueva Compra -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <Label text="📥 Registrar Nueva Compra" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+            <Label text="Registrar compra" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
 
             <HBox spacing="10.0">
                 <VBox spacing="4.0" HBox.hgrow="ALWAYS">
@@ -56,7 +56,23 @@
                     <Label text="P. Compra (S/.):"/>
                     <TextField fx:id="txtPrecioCompra" promptText="2.50"/>
                 </VBox>
-                <Button text="➕ Agregar" styleClass="btn-primary" onAction="#agregarItemCompra"/>
+                <Button text="Agregar" styleClass="btn-primary" onAction="#agregarItemCompra"/>
+            </HBox>
+
+            <!-- Campos adicionales para lote e ingreso/vencimiento -->
+            <HBox spacing="10.0">
+                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                    <Label text="Código de lote:"/>
+                    <TextField fx:id="txtCodigoLote" promptText="Ej: LOTE-2026-001"/>
+                </VBox>
+                <VBox spacing="4.0" prefWidth="150.0">
+                    <Label text="Ingreso:"/>
+                    <DatePicker fx:id="dpFechaIngreso" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="4.0" prefWidth="150.0">
+                    <Label text="Vencimiento:"/>
+                    <DatePicker fx:id="dpFechaVencimiento" maxWidth="Infinity"/>
+                </VBox>
             </HBox>
 
             <!-- Tabla de Ítems de la Compra -->
@@ -79,16 +95,16 @@
                 <Label fx:id="lblTotalCompra" text="S/. 0.00" style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: #10b981;"/>
             </HBox>
 
-            <Button text="📦 REGISTRAR COMPRA Y CARGAR AL INVENTARIO" maxWidth="Infinity" prefHeight="40.0"
+            <Button text="Registrar compra y cargar inventario" maxWidth="Infinity" prefHeight="40.0"
                     styleClass="btn-success" onAction="#guardarCompra"/>
         </VBox>
 
         <!-- PANEL DERECHO: Historial de Compras -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="1">
             <HBox alignment="CENTER_LEFT">
-                <Label text="📜 Historial de Compras Realizadas" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+                <Label text="Historial de compras" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="🔄" styleClass="btn-secondary" onAction="#cargarHistorialCompras"/>
+                <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarHistorialCompras"/>
             </HBox>
 
             <TableView fx:id="tblHistorialCompras" VBox.vgrow="ALWAYS">

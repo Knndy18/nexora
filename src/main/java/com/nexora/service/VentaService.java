@@ -14,7 +14,6 @@ import com.nexora.util.ValidationException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Servicio de Ventas y Punto de Venta (POS).
@@ -75,6 +74,10 @@ public class VentaService {
             throw new ValidationException("No se puede registrar una venta sin productos en el carrito.");
         }
 
+        if (!com.nexora.auth.SesionActual.estaAutenticado()) {
+            throw new SecurityException("Debe iniciar sesión para registrar ventas.");
+        }
+
         // Validación previa de stock
         for (DetalleVenta det : venta.getDetalles()) {
             Producto prodActual = productoRepository.buscarPorId(det.getProducto().getId())
@@ -82,6 +85,13 @@ public class VentaService {
 
             if (!prodActual.isActivo()) {
                 throw new ValidationException("El producto '" + prodActual.getNombre() + "' está desactivado y no puede ser vendido.");
+            }
+
+            if (prodActual instanceof com.nexora.model.ProductoPerecible perecible
+                    && perecible.getFechaVencimiento() != null
+                    && perecible.getFechaVencimiento().isBefore(java.time.LocalDate.now())) {
+                throw new ValidationException("El producto '" + prodActual.getNombre()
+                        + "' está vencido y no puede ser vendido.");
             }
 
             if (det.getCantidad() > prodActual.getStock()) {
@@ -92,6 +102,7 @@ public class VentaService {
         // Cálculo de montos finales
         calcularTotales(venta);
         venta.setFecha(LocalDateTime.now());
+        venta.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
 
         Connection conn = null;
         try {
@@ -122,6 +133,7 @@ public class VentaService {
                         "Venta #" + venta.getId()
                 );
                 mov.setFecha(venta.getFecha());
+                mov.setIdUsuario(com.nexora.auth.SesionActual.getUsuarioId());
                 movimientoRepository.guardarMovimiento(mov, conn);
             }
 

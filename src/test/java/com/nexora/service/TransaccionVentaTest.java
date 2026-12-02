@@ -1,5 +1,6 @@
 package com.nexora.service;
 
+import com.nexora.auth.SesionActual;
 import com.nexora.model.*;
 import com.nexora.repository.ProductoRepository;
 import com.nexora.util.DatabaseConnection;
@@ -31,6 +32,10 @@ public class TransaccionVentaTest {
 
         ventaService = new VentaService();
         productoRepository = new ProductoRepository();
+
+        // Configurar sesión administrativa
+        SesionActual.iniciar(
+                new com.nexora.repository.UsuarioRepository().buscarPorNombreUsuario("admin").orElseThrow());
     }
 
     @Test

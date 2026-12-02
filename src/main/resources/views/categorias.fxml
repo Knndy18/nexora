@@ -14,10 +14,10 @@
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <VBox spacing="2.0">
             <Label text="Gestión de Categorías" styleClass="view-title"/>
-            <Label text="Clasificación de productos (RF-02: Integridad referencial protegida)" styleClass="view-subtitle"/>
+            <Label text="Organización del catálogo" styleClass="view-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="➕ Nueva Categoría" styleClass="btn-primary" onAction="#limpiarFormulario"/>
+        <Button text="Nueva categoría" styleClass="btn-primary" onAction="#limpiarFormulario"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">

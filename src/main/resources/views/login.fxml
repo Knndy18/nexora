@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.nexora.controller.LoginController"
+           style="-fx-background-color: #F5F6FA;">
+    <VBox alignment="CENTER" spacing="16.0" maxWidth="390.0" styleClass="card">
+        <padding><Insets top="34.0" right="34.0" bottom="34.0" left="34.0"/></padding>
+
+        <VBox alignment="CENTER" spacing="8.0">
+            <ImageView fitWidth="280.0" fitHeight="95.0" preserveRatio="true" smooth="true">
+                <image><Image url="@../images/logo.png"/></image>
+            </ImageView>
+            <Label text="Gestión comercial" styleClass="brand-sublabel"/>
+        </VBox>
+
+        <VBox spacing="8.0">
+            <Label text="Nombre de usuario" style="-fx-font-weight: 700; -fx-text-fill: #374151;"/>
+            <TextField fx:id="txtUsuario" promptText="Ingrese su usuario" prefHeight="42.0" onAction="#iniciarSesion"/>
+        </VBox>
+
+        <VBox spacing="8.0">
+            <Label text="Contraseña" style="-fx-font-weight: 700; -fx-text-fill: #374151;"/>
+            <StackPane prefHeight="42.0">
+                <PasswordField fx:id="txtPassword" promptText="Ingrese su contraseña" prefHeight="42.0" onAction="#iniciarSesion"/>
+                <TextField fx:id="txtPasswordVisible" promptText="Ingrese su contraseña" prefHeight="42.0" visible="false" managed="false" onAction="#iniciarSesion"/>
+                <Button fx:id="btnMostrarPassword" text="Mostrar" StackPane.alignment="CENTER_RIGHT"
+                        styleClass="btn-secondary" onAction="#alternarPassword">
+                    <StackPane.margin><Insets right="6.0"/></StackPane.margin>
+                </Button>
+            </StackPane>
+        </VBox>
+
+        <Label fx:id="lblError" text="" visible="false" managed="false"
+               wrapText="true" style="-fx-text-fill: #B91C1C; -fx-font-size: 12px; -fx-font-weight: 700;"/>
+
+        <Button text="Iniciar sesión" maxWidth="Infinity" prefHeight="44.0" styleClass="btn-primary" onAction="#iniciarSesion"/>
+    </VBox>
+</StackPane>

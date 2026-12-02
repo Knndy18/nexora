@@ -17,7 +17,7 @@
             <Label text="Trazabilidad completa de Entradas, Salidas y Ajustes manuales" styleClass="view-subtitle"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="🔄 Actualizar Kardex" styleClass="btn-secondary" onAction="#cargarMovimientos"/>
+        <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarMovimientos"/>
     </HBox>
 
     <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
@@ -28,7 +28,7 @@
 
         <!-- PANEL IZQUIERDO: Tabla de Movimientos de Stock -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
-            <Label text="📋 Registro Histórico de Movimientos" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+            <Label text="Historial de movimientos" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
 
             <TableView fx:id="tblMovimientos" VBox.vgrow="ALWAYS">
                 <columns>
@@ -47,7 +47,7 @@
 
         <!-- PANEL DERECHO: Ajuste Manual de Inventario -->
         <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="1">
-            <Label text="⚙️ Ajuste Manual de Existencias" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
+            <Label text="Ajuste manual de existencias" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;"/>
             <Label text="Útil para cuadres de caja, conteo físico, mermas o productos dañados." wrapText="true" style="-fx-text-fill: #64748b; -fx-font-size: 11px;"/>
             <Separator/>
 
@@ -73,7 +73,7 @@
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button text="💾 Aplicar Ajuste de Inventario" maxWidth="Infinity" prefHeight="38.0"
+            <Button text="Aplicar ajuste" maxWidth="Infinity" prefHeight="38.0"
                     styleClass="btn-primary" onAction="#aplicarAjuste"/>
         </VBox>
     </GridPane>

@@ -16,17 +16,18 @@ public class App extends Application {
             // Inicializar base de datos SQLite y seed inicial
             DatabaseInitializer.initialize();
 
-            // Cargar layout principal
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/main_layout.fxml"));
+            javafx.scene.text.Font.loadFont(getClass().getResourceAsStream("/fonts/Montserrat.ttf"), 12);
+            // Cargar layout de inicio de sesión
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/login.fxml"));
             Parent root = loader.load();
 
             Scene scene = new Scene(root, 1200, 750);
             scene.getStylesheets().add(getClass().getResource("/css/styles.css").toExternalForm());
 
-            primaryStage.setTitle("NEXORA - Sistema Inteligente de Gestión de Inventario y Ventas (UNSA)");
+            primaryStage.setTitle("NEXORA — Gestión de inventario y ventas");
             primaryStage.setScene(scene);
-            primaryStage.setMinWidth(960);
-            primaryStage.setMinHeight(640);
+            primaryStage.setMinWidth(720);
+            primaryStage.setMinHeight(620);
 
             primaryStage.setOnCloseRequest(e -> {
                 DatabaseConnection.closeConnection();

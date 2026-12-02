@@ -7,16 +7,18 @@ public class DetalleVenta {
     private int cantidad;
     private double precioUnitario;
     private double subtotal;
+    private Integer idLote;
 
     public DetalleVenta() {}
 
-    public DetalleVenta(Integer id, Integer idVenta, Producto producto, int cantidad, double precioUnitario, double subtotal) {
+    public DetalleVenta(Integer id, Integer idVenta, Producto producto, int cantidad, double precioUnitario, double subtotal, Integer idLote) {
         this.id = id;
         this.idVenta = idVenta;
         this.producto = producto;
         this.cantidad = cantidad;
         this.precioUnitario = precioUnitario;
         this.subtotal = subtotal;
+        this.idLote = idLote;
     }
 
     public DetalleVenta(Producto producto, int cantidad) {
@@ -53,4 +55,6 @@ public class DetalleVenta {
 
     public double getSubtotal() { return subtotal; }
     public void setSubtotal(double subtotal) { this.subtotal = subtotal; }
+    public Integer getIdLote() { return idLote; }
+    public void setIdLote(Integer idLote) { this.idLote = idLote; }
 }

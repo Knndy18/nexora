@@ -23,9 +23,13 @@ import java.util.ResourceBundle;
 public class DashboardController implements Initializable {
 
     @FXML private Label lblVentasHoy;
-    @FXML private Label lblVentasMes;
+    @FXML private Label lblVentasHoyCantidad;
     @FXML private Label lblProductosTotal;
-    @FXML private Label lblAlertasBajoStock;
+    @FXML private Label lblStockBajo;
+    @FXML private Label lblAgotados;
+    @FXML private Label lblProximosVencer;
+    @FXML private Label lblVencidos;
+    @FXML private Label lblValorInventario;
     @FXML private BarChart<String, Number> chartVentas;
 
     @FXML private TableView<Producto> tblStockCritico;
@@ -56,9 +60,13 @@ public class DashboardController implements Initializable {
         ReporteService.DashboardResumenDTO resumen = reporteService.obtenerResumenDashboard();
 
         lblVentasHoy.setText(String.format("S/. %.2f", resumen.getTotalVentasHoy()));
-        lblVentasMes.setText(String.format("S/. %.2f", resumen.getTotalVentasMes()));
+        lblVentasHoyCantidad.setText(String.valueOf(resumen.getVentasHoyCantidad()));
         lblProductosTotal.setText(String.valueOf(resumen.getTotalProductosActivos()));
-        lblAlertasBajoStock.setText(String.valueOf(resumen.getAlertasStockBajo()));
+        lblStockBajo.setText(String.valueOf(resumen.getAlertasStockBajo()));
+        lblAgotados.setText(String.valueOf(resumen.getProductosAgotados()));
+        lblProximosVencer.setText(String.valueOf(resumen.getProductosProximosVencer()));
+        lblVencidos.setText(String.valueOf(resumen.getProductosVencidos()));
+        lblValorInventario.setText(String.format("S/. %.2f", resumen.getValorInventario()));
 
         // Configuración de Gráfico de Ventas
         chartVentas.getData().clear();

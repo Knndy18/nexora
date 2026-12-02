@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.nexora.controller.UsuarioController">
+    <padding><Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/></padding>
+
+    <HBox alignment="CENTER_LEFT">
+        <VBox><Label text="Usuarios" styleClass="view-title"/><Label text="Cuentas y permisos del sistema" styleClass="view-subtitle"/></VBox>
+        <Region HBox.hgrow="ALWAYS"/><Button text="Nuevo usuario" styleClass="btn-primary" onAction="#nuevoUsuario"/>
+    </HBox>
+
+    <GridPane hgap="16.0" VBox.vgrow="ALWAYS">
+        <columnConstraints><ColumnConstraints percentWidth="65.0"/><ColumnConstraints percentWidth="35.0"/></columnConstraints>
+
+        <VBox spacing="12.0" styleClass="card" GridPane.columnIndex="0">
+            <TableView fx:id="tblUsuarios" VBox.vgrow="ALWAYS" onMouseClicked="#seleccionarUsuario">
+                <columns>
+                    <TableColumn fx:id="colNombreUsuario" text="Usuario" prefWidth="120.0"/>
+                    <TableColumn fx:id="colNombreCompleto" text="Nombre" prefWidth="180.0"/>
+                    <TableColumn fx:id="colRol" text="Rol" prefWidth="130.0"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="80.0"/>
+                    <TableColumn fx:id="colUltimoAcceso" text="Último acceso" prefWidth="150.0"/>
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+            </TableView>
+        </VBox>
+
+        <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="1">
+            <Label fx:id="lblTitulo" text="Nuevo usuario" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Separator/>
+            <VBox spacing="4.0"><Label text="Nombres:"/><TextField fx:id="txtNombres"/></VBox>
+            <VBox spacing="4.0"><Label text="Apellidos:"/><TextField fx:id="txtApellidos"/></VBox>
+            <VBox spacing="4.0"><Label text="Nombre de usuario:"/><TextField fx:id="txtNombreUsuario"/></VBox>
+            <VBox fx:id="boxPasswordInicial" spacing="4.0"><Label text="Contraseña inicial:"/><PasswordField fx:id="txtPasswordInicial"/></VBox>
+            <VBox spacing="4.0"><Label text="Rol:"/><ComboBox fx:id="cmbRol" maxWidth="Infinity"/></VBox>
+            <CheckBox fx:id="chkActivo" text="Cuenta activa" selected="true"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                <Button fx:id="btnDesactivar" text="Desactivar" styleClass="btn-danger" onAction="#desactivarUsuario"/>
+                <Button text="Guardar" styleClass="btn-primary" onAction="#guardarUsuario"/>
+            </HBox>
+        </VBox>
+    </GridPane>
+</VBox>

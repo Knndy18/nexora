@@ -20,11 +20,13 @@ public class ProveedorService {
     }
 
     public Proveedor registrarProveedor(Proveedor proveedor) {
+        exigirAdministrador();
         validarProveedor(proveedor);
         return proveedorRepository.guardar(proveedor);
     }
 
     public void actualizarProveedor(Proveedor proveedor) {
+        exigirAdministrador();
         if (proveedor.getId() == null) {
             throw new ValidationException("ID de proveedor requerido para actualizar.");
         }
@@ -33,6 +35,7 @@ public class ProveedorService {
     }
 
     public void eliminarProveedor(int id) {
+        exigirAdministrador();
         proveedorRepository.eliminar(id);
     }
 
@@ -53,6 +56,12 @@ public class ProveedorService {
         }
         if (p.getRuc() == null || p.getRuc().trim().length() < 8) {
             throw new ValidationException("El RUC del proveedor debe ser válido (mínimo 8 dígitos).");
+        }
+    }
+
+    private void exigirAdministrador() {
+        if (!com.nexora.auth.SesionActual.esAdministrador()) {
+            throw new SecurityException("Se requieren permisos de administrador.");
         }
     }
 }

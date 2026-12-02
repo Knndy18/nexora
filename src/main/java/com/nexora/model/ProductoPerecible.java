@@ -47,9 +47,8 @@ public class ProductoPerecible extends Producto {
         LocalDate hoy = LocalDate.now();
         long diasParaVencer = ChronoUnit.DAYS.between(hoy, fechaVencimiento);
 
-        if (diasParaVencer <= 0) {
-            // Producto vencido: liquidación al 50%
-            return Math.round((precioBase * 0.50) * 100.0) / 100.0;
+        if (diasParaVencer < 0) {
+            return 0.0;
         } else if (diasParaVencer <= 7) {
             // Próximo a vencer (1 a 7 días): descuento especial del 20%
             return Math.round((precioBase * 0.80) * 100.0) / 100.0;

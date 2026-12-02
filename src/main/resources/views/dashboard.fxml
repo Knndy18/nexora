@@ -17,44 +17,44 @@
         <!-- Cabecera de la Vista -->
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <VBox spacing="2.0">
-                <Label text="Panel de Control Principal" styleClass="view-title"/>
-                <Label text="Resumen ejecutivo de inventario, ventas y alertas críticas" styleClass="view-subtitle"/>
+                <Label text="Resumen general" styleClass="view-title"/>
+                <Label text="Inventario, ventas y alertas operativas" styleClass="view-subtitle"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="🔄 Actualizar Datos" styleClass="btn-secondary" onAction="#cargarDatosDashboard"/>
+            <Button text="Actualizar" styleClass="btn-secondary" onAction="#cargarDatosDashboard"/>
         </HBox>
 
-        <!-- Tarjetas KPI -->
-        <GridPane hgap="16.0" vgap="16.0">
+        <!-- Indicadores principales -->
+        <GridPane hgap="14.0" vgap="14.0">
             <columnConstraints>
-                <ColumnConstraints percentWidth="25.0"/>
-                <ColumnConstraints percentWidth="25.0"/>
-                <ColumnConstraints percentWidth="25.0"/>
-                <ColumnConstraints percentWidth="25.0"/>
+                <ColumnConstraints percentWidth="25.0"/><ColumnConstraints percentWidth="25.0"/>
+                <ColumnConstraints percentWidth="25.0"/><ColumnConstraints percentWidth="25.0"/>
             </columnConstraints>
 
-            <!-- KPI 1: Ventas Hoy -->
-            <VBox spacing="4.0" styleClass="card, kpi-accent-green" GridPane.columnIndex="0">
-                <Label text="VENTAS DE HOY" styleClass="kpi-title"/>
-                <Label fx:id="lblVentasHoy" text="S/. 0.00" styleClass="kpi-value" style="-fx-text-fill: #10b981;"/>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-green" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="VENTAS DEL DÍA" styleClass="kpi-title"/><Label fx:id="lblVentasHoy" text="S/. 0.00" styleClass="kpi-value"/>
+            </VBox>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-blue" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="OPERACIONES DEL DÍA" styleClass="kpi-title"/><Label fx:id="lblVentasHoyCantidad" text="0" styleClass="kpi-value"/>
+            </VBox>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-purple" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <Label text="PRODUCTOS REGISTRADOS" styleClass="kpi-title"/><Label fx:id="lblProductosTotal" text="0" styleClass="kpi-value"/>
+            </VBox>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-blue" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                <Label text="VALOR DEL INVENTARIO" styleClass="kpi-title"/><Label fx:id="lblValorInventario" text="S/. 0.00" styleClass="kpi-value"/>
             </VBox>
 
-            <!-- KPI 2: Ventas del Mes -->
-            <VBox spacing="4.0" styleClass="card, kpi-accent-blue" GridPane.columnIndex="1">
-                <Label text="VENTAS DEL MES" styleClass="kpi-title"/>
-                <Label fx:id="lblVentasMes" text="S/. 0.00" styleClass="kpi-value" style="-fx-text-fill: #2563eb;"/>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-orange" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label text="STOCK BAJO" styleClass="kpi-title"/><Label fx:id="lblStockBajo" text="0" styleClass="kpi-value"/>
             </VBox>
-
-            <!-- KPI 3: Catálogo Activo -->
-            <VBox spacing="4.0" styleClass="card, kpi-accent-purple" GridPane.columnIndex="2">
-                <Label text="PRODUCTOS ACTIVOS" styleClass="kpi-title"/>
-                <Label fx:id="lblProductosTotal" text="0" styleClass="kpi-value" style="-fx-text-fill: #8b5cf6;"/>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-red" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label text="PRODUCTOS AGOTADOS" styleClass="kpi-title"/><Label fx:id="lblAgotados" text="0" styleClass="kpi-value"/>
             </VBox>
-
-            <!-- KPI 4: Alertas de Stock Bajo -->
-            <VBox spacing="4.0" styleClass="card, kpi-accent-red" GridPane.columnIndex="3">
-                <Label text="ALERTAS DE REPOSICIÓN" styleClass="kpi-title"/>
-                <Label fx:id="lblAlertasBajoStock" text="0" styleClass="kpi-value" style="-fx-text-fill: #ef4444;"/>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-orange" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <Label text="PRÓXIMOS A VENCER" styleClass="kpi-title"/><Label fx:id="lblProximosVencer" text="0" styleClass="kpi-value"/>
+            </VBox>
+            <VBox spacing="5.0" styleClass="card, kpi-accent-red" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                <Label text="PRODUCTOS VENCIDOS" styleClass="kpi-title"/><Label fx:id="lblVencidos" text="0" styleClass="kpi-value"/>
             </VBox>
         </GridPane>
 
@@ -81,7 +81,7 @@
             <!-- Tabla de Stock Crítico -->
             <VBox spacing="10.0" styleClass="card" GridPane.columnIndex="1" prefHeight="340.0">
                 <HBox alignment="CENTER_LEFT">
-                    <Label text="⚠️ Productos por Reponer (Stock Mínimo)" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #b91c1c;"/>
+                    <Label text="Productos por reponer" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #b91c1c;"/>
                     <Region HBox.hgrow="ALWAYS"/>
                 </HBox>
 
@@ -101,7 +101,7 @@
 
         <!-- Registro de Eventos Observer -->
         <VBox spacing="8.0" styleClass="card">
-            <Label text="🔔 Bitácora de Alertas del Patrón Observer" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
+            <Label text="Movimientos y alertas recientes" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
             <ListView fx:id="lstBitacoraObserver" prefHeight="95.0"/>
         </VBox>
 
